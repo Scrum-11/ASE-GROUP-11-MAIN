@@ -1,0 +1,13 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.auth-background {
+    background-image: url("/img/DSCF5127.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
