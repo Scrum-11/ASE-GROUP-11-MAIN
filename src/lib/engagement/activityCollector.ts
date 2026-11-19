@@ -1,5 +1,6 @@
 import { SourceAdapter } from "./adapters/sourceAdapter";
 import { ActivityRepository } from "./activityRepository";
+import { LoginProvider } from "./providers/loginProvider";
 
 export type GroupInfo = {
   groupId: number;
@@ -18,6 +19,7 @@ export class ActivityCollector {
   constructor(
     private adapter: SourceAdapter,
     private repository: ActivityRepository,
+    private loginProvider?: LoginProvider,
   ) {}
 
   async collectForGroup(group: GroupInfo, since: string): Promise<CollectionResult> {
@@ -52,6 +54,17 @@ export class ActivityCollector {
         commitsSaved: 0,
         error: error instanceof Error ? error.message : "Unknown error",
       };
+    }
+  }
+
+  async collectLoginsForGroup(group: GroupInfo, date: string): Promise<void> {
+    if (!this.loginProvider) return;
+
+    const logins = await this.loginProvider.getLogins(date);
+
+    for (const member of group.members) {
+      const didLogIn = logins.some((l) => l.studentId === member.studentId);
+      await this.repository.markLogin(member.studentId, group.groupId, date, didLogIn);
     }
   }
 }
