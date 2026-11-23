@@ -42,7 +42,7 @@
 
 }
 @media (max-width: 576px) {
-    h2{
+    .card h2{
         font-size: 50px;
     }
     .card h5{
