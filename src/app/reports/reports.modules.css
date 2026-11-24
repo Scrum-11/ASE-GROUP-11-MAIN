@@ -25,7 +25,7 @@
 p{
     text-align: center;
 }
-button{
+.genbutton{
     margin-top: 20px;
     border: solid 2px #08306B;
     background-color: #0066ff;
@@ -37,7 +37,7 @@ button{
     
 
 }
-button:hover{
+.genbutton:hover{
 
     width: 100px;
 

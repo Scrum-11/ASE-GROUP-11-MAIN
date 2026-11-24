@@ -27,7 +27,7 @@ export default function Home() {
                     
                     <div className="reportGenerator d-flex flex-column align-items-center py-1">
                         <h2>Report Generator</h2>
-                        <p>To generate a report, please select a student, a start date and end date. To generate a report for all students in the group, select the <b>"all students"</b> in the select box.</p>
+                        <p className="mx-4">To generate a report, please select a student, a start date and end date. To generate a report for all students in the group, select the <b>"all students"</b> in the select box.</p>
                         <div className="d-flex flex-column align-items-center">
                             <label>Select Student</label>
                             <select
@@ -64,7 +64,7 @@ export default function Home() {
                                 />
                             </div>
                         </div>
-                        <button>Generate</button>
+                        <button className="genbutton">Generate</button>
                     
                     </div>
                     <div className="text-center">

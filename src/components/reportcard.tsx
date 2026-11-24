@@ -24,7 +24,7 @@ export default function ReportCard({studentName,Message,GithubCommits,Logins,Tre
     }, []);
 
     return(
-    <div className="card text-center  rounded  m-3">
+    <div className="report-card text-center  rounded  m-3">
         {!isMobile?
         <div className="d-flex justify-content-between p-1">
             <h2>{studentName}</h2>
