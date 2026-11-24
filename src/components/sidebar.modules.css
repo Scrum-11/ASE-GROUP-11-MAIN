@@ -1,0 +1,18 @@
+.sidebar{
+    text-align: center;
+    width: 350px;
+    background-color: #eaefff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 25px 15px;
+    border-right: solid 1px black;
+    margin-right: 10px;
+}
+.logoTitle
+{
+    margin-bottom: 0px;
+    margin-top: 4px;
+}

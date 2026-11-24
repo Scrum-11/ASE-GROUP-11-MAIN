@@ -1,6 +1,7 @@
 "use client"
 import ReportCard from "@/components/reportcard";
 import Footer from "@/components/footer";
+import Sidebar from "@/components/sidebar";
 import './reports.modules.css';
 import { useState } from "react";
 
@@ -16,69 +17,73 @@ export default function Home() {
     const [selectedStudent,setSelectedStudent] = useState("");
     return (
         <>
-        <main className = "py-3">
-            <div className = "Title">
-                <h1>Reports </h1>
-            </div>
-            <div className="section py-3">
-                
-                <div className="reportGenerator d-flex flex-column align-items-center py-1">
-                    <h2>Report Generator</h2>
-                    <p>To generate a report, please select a student, a start date and end date. To generate a report for all students in the group, select the <b>"all students"</b> in the select box.</p>
-                    <div className="d-flex flex-column align-items-center">
-                        <label>Select Student</label>
-                        <select
-                        id = "studentSelect"
-                        className="form-select w-auto"
-                        value={selectedStudent}
-                        onChange={(e)=> setSelectedStudent(e.target.value)}
-                        >
-                        <option value = "">All students</option>
-
-                        {students.map((student=>
-                            <option key = {student.id}
-                            value = {student.id}>{student.name}</option>
-                                
-                        ))}
-    
-                        </select>
-                    </div>
-                    <div className="d-flex flex-column flex-md-row justify-content-center align-items-center w-100">
-
-                        <div className="d-flex flex-column align-items-center mx-3">
-                            <label>Start Date</label>
-                            <input
-                            type="date" id = "startDate" className="form-control" value={startDate}
-                            onChange={(e)=> selectStartDate(e.target.value)}
-                            />
-                        </div>
-                        <div className="d-flex flex-column align-items-center mx-3">
-                            <label>End Date</label>
-                            <input
-                            type="date" id = "endDate" className="form-control" value={endDate}
-                            min={startDate||undefined}
-                            onChange={(e)=> selectEndDate(e.target.value)}
-                            />
-                        </div>
-                    </div>
-                    <button>Generate</button>
-                
+        <div className = "d-flex">
+            <Sidebar/>
+            <main className = "py-3">
+                <div className = "Title">
+                    <h1>Reports </h1>
                 </div>
-                <div className="text-center">
-                    <h2>Generated Reports</h2>
-                    <div className="cardHolder scrollbar">
-                        <ReportCard studentName="John Doe" Message="blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah !" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
-                        <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
-                        <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
-                        <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
-                        <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+                <div className="section py-3">
+                    
+                    <div className="reportGenerator d-flex flex-column align-items-center py-1">
+                        <h2>Report Generator</h2>
+                        <p>To generate a report, please select a student, a start date and end date. To generate a report for all students in the group, select the <b>"all students"</b> in the select box.</p>
+                        <div className="d-flex flex-column align-items-center">
+                            <label>Select Student</label>
+                            <select
+                            id = "studentSelect"
+                            className="form-select w-auto"
+                            value={selectedStudent}
+                            onChange={(e)=> setSelectedStudent(e.target.value)}
+                            >
+                            <option value = "">All students</option>
 
-                    </div>
-                </div>
-            </div>
-            <Footer/>
-        </main>
+                            {students.map((student=>
+                                <option key = {student.id}
+                                value = {student.id}>{student.name}</option>
+                                    
+                            ))}
         
+                            </select>
+                        </div>
+                        <div className="d-flex flex-column flex-md-row justify-content-center align-items-center w-100">
+
+                            <div className="d-flex flex-column align-items-center mx-3">
+                                <label>Start Date</label>
+                                <input
+                                type="date" id = "startDate" className="form-control" value={startDate}
+                                onChange={(e)=> selectStartDate(e.target.value)}
+                                />
+                            </div>
+                            <div className="d-flex flex-column align-items-center mx-3">
+                                <label>End Date</label>
+                                <input
+                                type="date" id = "endDate" className="form-control" value={endDate}
+                                min={startDate||undefined}
+                                onChange={(e)=> selectEndDate(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <button>Generate</button>
+                    
+                    </div>
+                    <div className="text-center">
+                        <h2>Generated Reports</h2>
+                        <div className="cardHolder scrollbar">
+                            <ReportCard studentName="John Doe" Message="blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah !" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023,0,1)} EndDate={new Date(2023,3,1)} />
+
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+            <Footer/>
+
         </>
     );
 }
