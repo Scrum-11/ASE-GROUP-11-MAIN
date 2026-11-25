@@ -1,7 +1,6 @@
 "use client"
 import ReportCard from "@/components/reportcard";
-import Footer from "@/components/footer";
-import Sidebar from "@/components/sidebar";
+
 import './reports.modules.css';
 import { useState } from "react";
 

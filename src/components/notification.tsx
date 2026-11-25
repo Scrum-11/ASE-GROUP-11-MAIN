@@ -1,11 +1,21 @@
 "use client"
 
 import { useState, useEffect } from 'react';
-import './reportcard.modules.css';
+import './notification.modules.css';
+import { title } from 'process';
 
-export default function Notification({studentName,Message,GithubCommits,Logins,TrelloCards,StartDate,EndDate }: Readonly<{ studentName: string, Message: string, GithubCommits: number, Logins: number, TrelloCards: number, StartDate: Date, EndDate: Date }>) {
+export default function Notification({NotificationId,SupervisorId,ReportID,Title,Content,Status,GeneratedDate }: Readonly<{ 
+    NotificationId:string|null,
+    SupervisorId:string|null,
+    ReportID:string|null,
+    Title:string|null,
+    Content:string|null,
+    Status:string|null,
+    GeneratedDate :Date|null
+}>) {
 
     const [isMobile, setIsMobile] = useState(false);
+    const [isOpen,ToggleOpen] = useState(false);
 
     useEffect(() => {
         function checkSize(){
@@ -19,8 +29,20 @@ export default function Notification({studentName,Message,GithubCommits,Logins,T
     }, []);
 
     return(
-    <div className="report-card text-center  rounded  m-3">
+    <div className="notification text-center rounded  m-3">
+        <button className='expandNotification' onClick={() => ToggleOpen(!isOpen)}>...</button>
+        {isOpen&&
+        <div className='options'>
+            <button className='text-end' onClick={() => ToggleOpen(!isOpen)}>X</button>
+            <button>Pin</button>
+            <button>Acknowledge</button>
+        </div>
+        }
+        <h4>{Title}</h4>
+        <p>{Content}</p>
         
+        {ReportID!=null&& <button className='viewbutton'>View Report</button>}
+        <h5 className='date'>{GeneratedDate?.toLocaleDateString()}</h5>
     </div>
     )
 }
