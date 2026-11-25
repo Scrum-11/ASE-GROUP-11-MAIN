@@ -1,0 +1,20 @@
+import {NextResponse} from "next/server";
+import {cookies} from "next/headers";
+import {deleteSession} from "@/db/authentication_authorisation/session";
+
+export async function POST(){
+    const cookieStore = await cookies();
+    const token = cookieStore.get("session")?.value;
+    if(token){
+        await deleteSession(token);
+    }
+
+    const response = NextResponse.json({
+        success: true,
+        message: "Logged out successfully."
+    });
+
+    response.cookies.delete("session");
+
+    return response;
+}
