@@ -10,8 +10,8 @@ export default function Login() {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-12 col-md-8 col-lg-6 col-xl-5">
-              <div className="card shadow border-0 rounded-4">
-                <div className="card-body p-3">
+              <div className="auth-card shadow border-0 rounded-4">
+                <div className="p-3">
 
                   <div className="text-center mb-2">
                     <h2 className="fw-bold mb-1">Login to Your Account</h2>
