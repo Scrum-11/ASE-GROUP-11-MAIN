@@ -1,0 +1,13 @@
+
+.Title{
+    border-bottom:2px solid #08306B ;
+}
+.Title h1{
+    color : #08306B;
+        font-size: 50px;
+
+}
+
+@media (max-width: 576px) {
+  
+}
