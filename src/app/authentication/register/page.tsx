@@ -8,6 +8,7 @@ export default function Login() {
     const [enable2FA, setEnable2FA] = useState(false);
     const [showterms, setShowTerms] = useState(false);
 
+<<<<<<< HEAD
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -87,6 +88,23 @@ export default function Login() {
                                 <div className="text-center mb-2">
                                     <h2 className="fw-bold mb-1">Create Account</h2>
                                     <p className="text-muted mb-0">Register to EngageTrack 2.0</p>
+=======
+  return (
+    <main className="auth-background d-flex align-items-center justify-content-center py-3">
+        <div className="container">
+            <div className="row justify-content-center">
+                <div className="col-12 col-md-8 col-lg-6 col-xl-5">
+                    <div className="auth-card shadow border-0 rounded-4">
+                        <div className="p-3">
+                            <div className="text-center mb-2">
+                                <h2 className="fw-bold mb-1">Create Account</h2>
+                                <p className="text-muted mb-0">Register to EngageTrack 2.0</p>
+                            </div>
+                            <form onSubmit={(e) => e.preventDefault()}>
+                                <div className="mb-2">
+                                    <label className="form-label fw-semibold mb-1">Full Name</label>
+                                    <input type="text" className="form-control" placeholder="Enter your full name" required />
+>>>>>>> bb30dd9aed212aadd8a80c5d4a619527b37a5355
                                 </div>
 
                                 <form onSubmit={handleRegister}>

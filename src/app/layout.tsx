@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
 
+import Footer from "@/components/footer";
+import Sidebar from "@/components/sidebar";
+
 export const metadata: Metadata = {
   title: "Engage Track 2.0",
   description: "Engage Track 2.0 Website",
@@ -13,9 +16,17 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+          <div className = "d-flex">
+            <Sidebar/>
+            {children}
+          </div>
+            <Footer/>
+
+        </body>
     </html>
   );
 }

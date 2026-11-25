@@ -1,0 +1,64 @@
+
+.Title{
+    border-bottom:2px solid #08306B ;
+}
+.Title h1{
+    color : #08306B;
+        font-size: 50px;
+
+}
+.cardHolder{
+    display: flex;
+    border:2px solid #08306B;
+    flex-wrap: wrap;
+    justify-content: center;
+    background-color: #f5f9ff;
+}
+.section
+{
+    display: flex;
+    flex-direction: row;
+    background-color: rgb(236, 250, 255);
+    border: solid 2px black;
+    justify-content: space-around;
+}
+p{
+    text-align: center;
+}
+.genbutton{
+    margin-top: 20px;
+    border: solid 2px #08306B;
+    background-color: #0066ff;
+    border-radius: 8px;
+    color: aliceblue;
+    height: 50px;
+    width: 90px;
+    transition: width  0.25s ease-in-out;
+    
+
+}
+.genbutton:hover{
+
+    width: 100px;
+
+  
+    transition: width  0.25s ease-in-out;
+    background-color: #0f4ba5;
+
+
+}
+.reportGenerator{
+    max-width: 500px;
+   
+}
+.scrollbar{
+    max-width: 1000px;
+    max-height: 400px;
+    overflow-y: scroll;
+}
+@media (max-width: 576px) {
+    .section{
+        flex-direction: column;
+        border: none;
+    }
+}
