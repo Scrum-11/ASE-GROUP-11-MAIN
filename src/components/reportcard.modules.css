@@ -1,24 +1,24 @@
-.card{
+.report-card{
     width: 400px;
     background-color: #DEE2E6;
 
     border : 1px solid #1100FF;
 }
-.card h2{
+.report-card h2{
     color: #1100FF;
 }
 
-.card h5{
+.report-card h5{
     font-size : 16px;
     color: #3D8AF7;
 
 }
-.card h6{
+.report-card h6{
     font-size : 12px;
     color: #08306B;
 
 }
-.card p{
+.report-card p{
     font-size : 12px;
     color: #08306B;
     margin :3px;
@@ -42,16 +42,16 @@
 
 }
 @media (max-width: 576px) {
-    h2{
+    .report-card h2{
         font-size: 50px;
     }
-    .card h5{
+    .report-card h5{
         font-size: 24px;
     }
-    .card h6{
+    .report-card h6{
         font-size: 22px;
     }
-    .card {
+    .report-card {
         min-width: 100px;
         width: 80%;
     }
