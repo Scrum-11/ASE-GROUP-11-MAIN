@@ -4,7 +4,14 @@
 
     border : 1px solid #1100FF;
     position: relative;
+    overflow: hidden;
 }
+.notification h4{
+    font-size: 24px;
+    color: #1100FF;
+
+}
+
 .viewbutton{
     margin: 4px;
     border: solid 2px #08306B;
@@ -14,6 +21,7 @@
     height: 55px;
     width: 90px;
     transition: width  0.25s ease-in-out;
+    font-size: 14px;
 }
 .viewbutton:hover{
     width: 100px;
@@ -36,7 +44,7 @@
     transform: rotate(-90deg);
 }
 .options{
-     position: absolute;
+    position: absolute;
     border: none;
     top: 0px;
     right: 4px;
@@ -46,12 +54,22 @@
     border: 1px solid #1100FF;
     align-items: center;
     z-index: 2;
+    border-top: none;
+    transition: top 0.25s ease-in-out;
+    
+
 }
+.options.closed{
+    top: -100%;  
+    pointer-events: none;  
+}
+
 .options button:first-of-type{
     font-weight: bold;
     color: #1100FF;
 }
 .options button{
+    font-size: 18px;
     background-color: #DEE2E6;
     height: 45px;
     width: 130px;
@@ -69,4 +87,36 @@
         bottom: 0;
         right: 0;
     }
+    .content{
+        font-size: 40px;
+        max-height: 260px;
+        overflow-y: scroll;
+    }
+    .viewbutton{
+        width: 80%;
+        height: 70px;
+        font-size: 30px;
+    }
+    .viewbutton:hover{
+        width: 90%;
+    }
+    .options{
+        width: 100%;
+        top: 0;
+        right: 0;
+    }
+    .options button{
+        width: 100%;
+        font-size: 40px;
+       height: 60px;
+    }
+    .options button:hover{
+        height: 70px;
+    }
+    .notification h4{
+        font-size: 40px;
+    }
+
+
+
 }

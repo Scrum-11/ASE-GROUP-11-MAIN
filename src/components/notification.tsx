@@ -31,15 +31,15 @@ export default function Notification({NotificationId,SupervisorId,ReportID,Title
     return(
     <div className="notification text-center rounded  m-3">
         <button className='expandNotification' onClick={() => ToggleOpen(!isOpen)}>...</button>
-        {isOpen&&
-        <div className='options'>
+        
+        <div className= {`options ${isOpen?"":"closed"}`}>
             <button className='text-end' onClick={() => ToggleOpen(!isOpen)}>X</button>
             <button>Pin</button>
             <button>Acknowledge</button>
         </div>
-        }
+        
         <h4>{Title}</h4>
-        <p>{Content}</p>
+        <p className='content'>{Content}</p>
         
         {ReportID!=null&& <button className='viewbutton'>View Report</button>}
         <h5 className='date'>{GeneratedDate?.toLocaleDateString()}</h5>
