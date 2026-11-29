@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {cookies} from "next/headers";
-import {deleteSession} from "@/db/authentication_authorisation/session";
+import {deleteSession} from "@/backend/authentication_authorisation/session";
 
 export async function POST(){
     const cookieStore = await cookies();

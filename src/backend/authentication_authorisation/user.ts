@@ -1,5 +1,5 @@
 
-import pool from "./database";
+import pool from "../database";
 import bcrypt from "bcryptjs";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 

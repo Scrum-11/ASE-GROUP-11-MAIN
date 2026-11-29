@@ -1,5 +1,5 @@
 
-import pool from "./database";
+import pool from "../database";
 import { randomBytes, createHash } from "crypto";
 import { RowDataPacket } from "mysql2";
 

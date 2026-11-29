@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { registerUser } from "@/db/authentication_authorisation/user";
+import { registerUser } from "@/backend/authentication_authorisation/user";
 
 export async function POST(request: Request) {
     try {
