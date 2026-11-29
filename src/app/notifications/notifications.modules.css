@@ -1,0 +1,22 @@
+
+.Title{
+    border-bottom:2px solid #08306B ;
+}
+.Title h1{
+    color : #08306B;
+        font-size: 50px;
+
+}
+.notisHolder{
+    display: flex;
+    border:2px solid #08306B;
+    flex-wrap: wrap;
+    justify-content: center;
+    background-color: #f5f9ff;
+}
+
+
+
+@media (max-width: 576px) {
+  
+}

@@ -10,6 +10,7 @@
     padding: 25px 15px;
     border-right: solid 1.5px black;
     margin-right: 10px;
+    z-index: 1000;
 }
 .logo{
     width: 45px;
@@ -54,6 +55,8 @@
 
         border-radius: 15px;
         font-size: 20px;
+    z-index: 1001;
+
     }
     .menuButton.open{
         background: none;
