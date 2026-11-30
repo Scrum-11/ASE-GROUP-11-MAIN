@@ -3,6 +3,7 @@ import ReportCard from "@/components/reportcard";
 
 import './reports.modules.css';
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 export default function Home() {
     const students = [
@@ -11,6 +12,7 @@ export default function Home() {
         { id: 3, name: "Test 3 " },
         { id: 4, name: "Test 4" }
     ]
+    const groupid = Number(useSearchParams().get("groupId"))
     const [startDate, selectStartDate] = useState("");
     const [endDate, selectEndDate] = useState("");
     const [selectedStudent, setSelectedStudent] = useState("");
