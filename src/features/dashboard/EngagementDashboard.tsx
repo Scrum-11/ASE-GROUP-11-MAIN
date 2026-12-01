@@ -1,0 +1,202 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import styles from "./dashboard.module.css";
+import { demoGroup } from "@/lib/engagement/demoGroup";
+import type { GroupActivity } from "@/lib/engagement/engagementService";
+
+const TEST_USER = JSON.stringify({ userId: 7, role: "SUPERVISOR", groupIds: [3, 5] });
+
+const SHAPES = ["circle", "square", "triangle", "diamond"] as const;
+const COLOURS = ["#1971c2", "#e8590c", "#2f9e44", "#9c36b5"];
+const DASHES = ["", "8 4", "2 4", "12 4 2 4"];
+
+function Marker({ shape, colour, cx, cy }: { shape: string; colour: string; cx: number; cy: number }) {
+  const r = 6;
+  if (shape === "circle") return <circle cx={cx} cy={cy} r={r} fill={colour} />;
+  if (shape === "square") return <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} fill={colour} />;
+  if (shape === "triangle")
+    return <polygon points={`${cx},${cy - r - 1} ${cx + r},${cy + r} ${cx - r},${cy + r}`} fill={colour} />;
+  return <polygon points={`${cx},${cy - r - 1} ${cx + r + 1},${cy} ${cx},${cy + r + 1} ${cx - r - 1},${cy}`} fill={colour} />;
+}
+
+function nameFor(studentId: number) {
+  return demoGroup.members.find((m) => m.studentId === studentId)?.name ?? `Student ${studentId}`;
+}
+
+function daysAgo(n: number) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+export default function EngagementDashboard({ groupId }: { groupId: number }) {
+  const [statistic, setStatistic] = useState("commits");
+  const [from, setFrom] = useState("2026-11-01");
+  const [to, setTo] = useState("2026-11-09");
+  const [data, setData] = useState<GroupActivity | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    const url = `/api/groups/${groupId}/activity?stat=${statistic}&from=${from}&to=${to}`;
+    const res = await fetch(url, { headers: { "x-test-user": TEST_USER } });
+    const body = await res.json();
+
+    if (!res.ok) {
+      setError(body.error ?? "Could not load activity");
+      setLoading(false);
+      return;
+    }
+
+    setData(body);
+    setLoading(false);
+  }, [groupId, statistic, from, to]);
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  function onApply(e: React.FormEvent) {
+    e.preventDefault();
+    if (from > to) {
+      setError("Start date must be before end date.");
+      return;
+    }
+    load();
+  }
+
+  const statLabel = statistic === "commits" ? "Commits" : "Days logged in";
+  const dates = data?.students[0]?.days.map((d) => d.date) ?? [];
+  const maxValue = Math.max(1, ...(data?.students.flatMap((s) => s.days.map((d) => d.value)) ?? [1]));
+
+  const chartW = 1000;
+  const chartH = 260;
+  const padL = 60;
+  const padB = 40;
+  const x = (i: number) => padL + (i * (chartW - padL - 20)) / Math.max(1, dates.length - 1);
+  const y = (v: number) => chartH - padB - (v / maxValue) * (chartH - padB - 20);
+
+  return (
+    <main className={styles.page}>
+      <p className={styles.crumb}>My groups › {demoGroup.name}</p>
+      <h1>{demoGroup.name}: engagement dashboard</h1>
+      <p className={styles.updated}>Last updated: 10 Nov 2026, 02:00 (data is collected once a day)</p>
+
+      <form className={styles.filters} onSubmit={onApply}>
+        <div className={styles.field}>
+          <label htmlFor="stat">Statistic</label>
+          <select id="stat" className={styles.control} value={statistic} onChange={(e) => setStatistic(e.target.value)}>
+            <option value="commits">Commits</option>
+            <option value="logins">Daily logins</option>
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="from">From</label>
+          <input id="from" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
+            value={from} onChange={(e) => setFrom(e.target.value)} />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="to">To</label>
+          <input id="to" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
+            value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <button type="submit" className={styles.apply}>Apply</button>
+
+        {error && (
+          <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
+            ⚠ {error}
+          </p>
+        )}
+      </form>
+
+      {loading && <p>Loading activity…</p>}
+
+      {!loading && data && data.students.length === 0 && (
+        <div className={styles.empty}>
+          <p style={{ fontSize: 19, fontWeight: 600 }}>No activity has been collected for this group yet.</p>
+          <p>Data is collected once a day. If the group has not linked a GitHub repository, ask them to add it in the group settings.</p>
+        </div>
+      )}
+
+      {!loading && data && data.students.length > 0 && (
+        <>
+          <section className={styles.card}>
+            <h2 style={{ fontSize: 18 }}>{statLabel} per day, {from} to {to}</h2>
+
+            <div className={styles.legend}>
+              {data.students.map((s, i) => (
+                <span key={s.studentId} className={styles.legendItem}>
+                  <svg width="44" height="16" aria-hidden="true">
+                    <line x1="2" y1="8" x2="42" y2="8" stroke={COLOURS[i % 4]} strokeWidth="2.5" strokeDasharray={DASHES[i % 4]} />
+                    <Marker shape={SHAPES[i % 4]} colour={COLOURS[i % 4]} cx={22} cy={8} />
+                  </svg>
+                  {nameFor(s.studentId)}
+                </span>
+              ))}
+            </div>
+
+            <svg width="100%" viewBox={`0 0 ${chartW} ${chartH}`} role="img"
+              aria-label={`${statLabel} per day for ${data.students.length} students between ${from} and ${to}. Full figures are in the summary table below.`}>
+              <line x1={padL} y1={20} x2={padL} y2={chartH - padB} stroke="#495057" />
+              <line x1={padL} y1={chartH - padB} x2={chartW - 20} y2={chartH - padB} stroke="#495057" />
+              {Array.from({ length: maxValue + 1 }, (_, v) => (
+                <text key={v} x={padL - 12} y={y(v) + 5} textAnchor="end" fontSize="13" fill="#343a40">{v}</text>
+              ))}
+              {dates.map((d, i) => (
+                <text key={d} x={x(i)} y={chartH - padB + 20} textAnchor="middle" fontSize="13" fill="#343a40">
+                  {d.slice(8)}/{d.slice(5, 7)}
+                </text>
+              ))}
+              {data.students.map((s, si) => (
+                <g key={s.studentId}>
+                  <polyline fill="none" stroke={COLOURS[si % 4]} strokeWidth="2.5" strokeDasharray={DASHES[si % 4]}
+                    points={s.days.map((d, i) => `${x(i)},${y(d.value)}`).join(" ")} />
+                  {s.days.map((d, i) => (
+                    <Marker key={d.date} shape={SHAPES[si % 4]} colour={COLOURS[si % 4]} cx={x(i)} cy={y(d.value)} />
+                  ))}
+                </g>
+              ))}
+            </svg>
+          </section>
+
+          <section className={styles.card}>
+            <h2 style={{ fontSize: 18 }}>Summary for this period</h2>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  <th scope="col">{statLabel} in period</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.students.map((s, i) => (
+                  <tr key={s.studentId}>
+                    <td>
+                      <svg width="16" height="16" aria-hidden="true" style={{ marginRight: 8, verticalAlign: "middle" }}>
+                        <Marker shape={SHAPES[i % 4]} colour={COLOURS[i % 4]} cx={8} cy={8} />
+                      </svg>
+                      {nameFor(s.studentId)}
+                    </td>
+                    <td>{s.total}</td>
+                    <td>
+                      {s.total === 0
+                        ? <span className={styles.flag}>⚠ No {statistic === "commits" ? "commits" : "logins"} in this period</span>
+                        : "–"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          
+        </>
+      )}
+    </main>
+  );
+}
