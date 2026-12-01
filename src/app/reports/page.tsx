@@ -2,8 +2,19 @@
 import ReportCard from "@/components/reportcard";
 
 import './reports.modules.css';
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+interface reportRow {
+    ReportID: string;
+    SupervisorID: number;
+    StudentID: number;
+    GitubCommits: number;
+    LogIns: number;
+    TrelloActivity: number;
+    GeneratedDate: string;
+    DateStart: string;
+    DateEnd: string;
+}
 
 export default function Home() {
     const students = [
@@ -16,6 +27,35 @@ export default function Home() {
     const [startDate, selectStartDate] = useState("");
     const [endDate, selectEndDate] = useState("");
     const [selectedStudent, setSelectedStudent] = useState("");
+
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
+    const [reports, setReports] = useState<Report[]>([]);
+
+    useEffect(() => {
+        async function fetchReports() {
+            try {
+                setLoading(true);
+                setError("");
+                const response = await fetch(`/api/reports?groupId=${groupid}`);
+                const data = await response.json()
+                if (!response.ok) { throw new Error(data.Error || "Report fetchign failed"); }
+                setReports(data.reports)
+
+            }
+            catch (error) {
+                console.error(error);
+                setError(error instanceof Error ? error.message : "Unable to load reports")
+            }
+            finally{
+                setLoading(false);
+            }
+        }
+        if (groupid>0){fetchReports();}
+        else{setError("Invald group ID")}
+    },[groupid])
+    
+
     return (
         <>
             <main className="py-3">

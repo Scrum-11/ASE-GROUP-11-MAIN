@@ -7,13 +7,25 @@ import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getEngagemen
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 import { randomBytes } from "crypto";
 
+
 export async function verifySupervisorAccess(supervisorId:number,groupId:number):Promise<boolean>
 {
     const groupSupervisorId = await getGroupSupervisorIDFromGroupID(groupId)
     return groupSupervisorId ===supervisorId;
 }
+interface reportRow extends RowDataPacket{
+    ReportID:string;
+    SupervisorID:number;
+    StudentID:number;
+    GitubCommits:number;
+    LogIns:number;
+    TrelloActivity:number;
+    GeneratedDate:string;
+    DateStart:string;
+    DateEnd:string;
+}
 
-export default async function generateReport(supervisorId:number,studentId:number,groupId:number,startDateString:string,endDateString:string)
+export async function generateReport(supervisorId:number,studentId:number,groupId:number,startDateString:string,endDateString:string)
 {
     //check valid
     const doesSuperviseGroup = await verifySupervisorAccess(supervisorId,groupId);
@@ -49,4 +61,22 @@ export default async function generateReport(supervisorId:number,studentId:numbe
         [generateReportId,supervisorId,studentId,GITHUB_COMMIT,LOGIN,TRELLO_CARD,date,startDateString,endDateString]
     )
     return {reportId:generateReportId,supervisorId,studentId,githubCommits:GITHUB_COMMIT,logins:LOGIN,trelloActivity:TRELLO_CARD,date,startDateString,endDateString}
+}
+export async function getLatestGroupReports(supervisorId:number,groupId:number) {
+     //check valid access
+    const doesSuperviseGroup = await verifySupervisorAccess(supervisorId,groupId);
+    if (!doesSuperviseGroup){throw new Error("Not authorised")};
+    //validate group
+    const groupMembers = await getGroupMembersIDsByGroupID(groupId);
+    if (groupMembers.length===0){return[]};
+    const [reports] = await pool.execute<reportRow[]>(
+        `SELECT r.* FROM report r 
+        WHERE r.StudentID IN(${groupMembers.map(()=>"?").join(",")})
+        AND NOT EXISTS (
+        SELECT 1 FROM report rNew
+        WHERE rNew.StudentID = r.StudentID
+        AND rNew.GeneratedDate>r.GeneratedDate)`
+        ,groupMembers
+    )
+    return reports;
 }
