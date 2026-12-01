@@ -104,7 +104,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
           <input id="to" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
             value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
-        <button type="submit" className={styles.apply}>Apply</button>
+        <button type="submit" id="apply" className={styles.apply}>Apply</button>
 
         {error && (
           <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>

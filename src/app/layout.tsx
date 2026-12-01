@@ -1,8 +1,7 @@
-
 import type { Metadata } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
-
+import { Suspense } from "react";
 import Footer from "@/components/footer";
 import Sidebar from "@/components/sidebar";
 
@@ -16,17 +15,17 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
   return (
     <html lang="en">
       <body>
-          <div className = "d-flex">
-            <Sidebar/>
-            {children}
-          </div>
-            <Footer/>
-
-        </body>
+        <div className="d-flex">
+          <Suspense fallback={null}>
+            <Sidebar />
+          </Suspense>
+          {children}
+        </div>
+        <Footer />
+      </body>
     </html>
   );
-}
+} 

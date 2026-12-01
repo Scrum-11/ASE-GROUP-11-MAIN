@@ -3,10 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "test": "jest"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+  
+    "test": "jest",
+  "test:a11y": "playwright test"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -18,6 +20,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -27,9 +31,4 @@
     "tsx": "^4.23.15",
     "typescript": "^5"
   }
-  
-
 }
- 
- 
-
