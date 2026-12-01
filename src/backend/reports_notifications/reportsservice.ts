@@ -30,10 +30,10 @@ export default async function generateReport(supervisorId:number,studentId:numbe
 
 
     //generation
-    const records = await getEngagementRecords({groupId,studentId,startDate:startDateString,endDate:startDateString})
-    function returnRecords(type:String)
+    const records = await getEngagementRecords({groupId,studentId,startDate:startDateString,endDate:endDateString})
+    function returnRecords(type:string)
     {
-        return records.filter(r => r.activityDate === type).length;
+        return records.filter(r => r.activityType === type).length;
     }
     const GITHUB_COMMIT = returnRecords("GITHUB_COMMIT")
     const LOGIN = returnRecords("LOGIN")
@@ -43,4 +43,10 @@ export default async function generateReport(supervisorId:number,studentId:numbe
     const date = new Date().toISOString().slice(0,10)
 
     //TODO SAVE
+    await pool.execute(
+        `INSERT INTO report(ReportID,SupervisorID,StudentID,GithubCommits,LogIns,TrelloActivity,GeneratedDate,DateStart,DateEnd)
+        VALUES (?,?,?,?,?,?,?,?,?)`,
+        [generateReportId,supervisorId,studentId,GITHUB_COMMIT,LOGIN,TRELLO_CARD,date,startDateString,endDateString]
+    )
+    return {reportId:generateReportId,supervisorId,studentId,githubCommits:GITHUB_COMMIT,logins:LOGIN,trelloActivity:TRELLO_CARD,date,startDateString,endDateString}
 }
