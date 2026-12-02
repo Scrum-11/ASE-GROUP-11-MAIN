@@ -22,7 +22,7 @@ const mockGroups: Group[] = [
     {
         groupId: 1,
         groupName: "Software Engineering Group 1",
-        supervisorId: 10
+        supervisorId: 1
     }
 ];
 

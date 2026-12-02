@@ -75,7 +75,9 @@ export async function getLatestGroupReports(supervisorId:number,groupId:number) 
         AND NOT EXISTS (
         SELECT 1 FROM report rNew
         WHERE rNew.StudentID = r.StudentID
-        AND rNew.GeneratedDate>r.GeneratedDate)`
+        AND (rNew.GeneratedDate>r.GeneratedDate 
+        OR(rNew.GeneratedDate=r.GeneratedDate
+        AND rNew.ReportID>r.ReportID)))`
         ,groupMembers
     )
     return reports;

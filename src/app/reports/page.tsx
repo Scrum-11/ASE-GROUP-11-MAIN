@@ -2,13 +2,17 @@
 import ReportCard from "@/components/reportcard";
 
 import './reports.modules.css';
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { json } from "stream/consumers";
+import { report } from "process";
+import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
+
 interface reportRow {
     ReportID: string;
     SupervisorID: number;
     StudentID: number;
-    GitubCommits: number;
+    GithubCommits: number;
     LogIns: number;
     TrelloActivity: number;
     GeneratedDate: string;
@@ -16,7 +20,7 @@ interface reportRow {
     DateEnd: string;
 }
 
-export default function Home() {
+function ReportsContent() {
     const students = [
         { id: 1, name: "Test" },
         { id: 2, name: "Test 2" },
@@ -30,31 +34,53 @@ export default function Home() {
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
-    const [reports, setReports] = useState<Report[]>([]);
+    const [reports, setReports] = useState<reportRow[]>([]);
+    async function fetchReports() {
+        try {
+            setLoading(true);
+            setError("");
+            const response = await fetch(`/api/reports?groupId=${groupid}`);
+            const data = await response.json()
+            if (!response.ok) { throw new Error(data.error || "Report fetching failed"); }
+            setReports(data.reports)
 
-    useEffect(() => {
-        async function fetchReports() {
-            try {
-                setLoading(true);
-                setError("");
-                const response = await fetch(`/api/reports?groupId=${groupid}`);
-                const data = await response.json()
-                if (!response.ok) { throw new Error(data.Error || "Report fetchign failed"); }
-                setReports(data.reports)
-
-            }
-            catch (error) {
-                console.error(error);
-                setError(error instanceof Error ? error.message : "Unable to load reports")
-            }
-            finally{
-                setLoading(false);
-            }
         }
-        if (groupid>0){fetchReports();}
-        else{setError("Invald group ID")}
-    },[groupid])
-    
+        catch (error) {
+            console.error(error);
+            setError(error instanceof Error ? error.message : "Unable to load reports")
+        }
+        finally {
+            setLoading(false);
+        }
+    }
+    useEffect(() => {
+
+        if (groupid > 0) { fetchReports(); }
+        else { setError("Invald group ID") }
+    }, [groupid])
+
+    async function generateReportHandler() {
+        try {
+            setLoading(true);
+            setError("")
+
+            if (!groupid || !startDate || !endDate || !selectedStudent) { setError("Please ensure all fields are filled"); return; }
+            else if (startDate > endDate) { setError("Start date cannot be after end date"); return; }
+
+            const response = await fetch("/api/reports", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ studentId: Number(selectedStudent), groupId: groupid, startDate, endDate })
+            })
+            const data = await response.json()
+            if (!response.ok) { throw new Error(data.error || "Report generation failed") }
+            await fetchReports();
+        }
+        catch (error)
+        {
+            setError(error instanceof Error? error.message:"Report data error.")
+        }
+        finally{setLoading(false)}
+    }
 
     return (
         <>
@@ -103,22 +129,50 @@ export default function Home() {
                                 />
                             </div>
                         </div>
-                        <button className="genbutton">Generate</button>
-
+                        <button 
+                        className="genbutton"
+                        onClick={generateReportHandler}
+                        disabled={loading}
+                        >Generate</button>
+                        {error &&(
+                            <p className="text-danger mt-1">{error}</p>
+                        )}
                     </div>
                     <div className="text-center">
                         <h2>Generated Reports</h2>
                         <div className="cardHolder scrollbar">
-                            <ReportCard studentName="John Doe" Message="blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah !" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023, 0, 1)} EndDate={new Date(2023, 3, 1)} />
-                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023, 0, 1)} EndDate={new Date(2023, 3, 1)} />
-                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023, 0, 1)} EndDate={new Date(2023, 3, 1)} />
-                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023, 0, 1)} EndDate={new Date(2023, 3, 1)} />
-                            <ReportCard studentName="John Doe" Message="Great job!" GithubCommits={10} Logins={0} TrelloCards={0} StartDate={new Date(2023, 0, 1)} EndDate={new Date(2023, 3, 1)} />
-
+                            {loading&&(
+                                    <p>Loading reports...</p>
+                                )}
+                             {!loading&&reports.length===0&&(
+                                    <p>No reports yet generated.</p>
+                                )}
+                            {reports.map(report=> {
+                                const student = students.find(s=>s.id===report.StudentID);
+                                return(
+                                    <ReportCard key ={report.ReportID}
+                                    studentName={student?.name??`Student ${report.StudentID}`}
+                                    Message="Engagement report"
+                                    GithubCommits={report.GithubCommits}
+                                    TrelloCards={report.TrelloActivity}
+                                    Logins={report.LogIns}
+                                    StartDate={(report.DateStart.slice(0,10))}
+                                    EndDate={report.DateEnd.slice(0,10)}
+                                    />
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
             </main>
         </>
     );
+}
+
+export default function Home(){
+    return(
+        <Suspense fallback = {<p>Loading reports page</p>}>
+            <ReportsContent/>
+        </Suspense>
+    )
 }
