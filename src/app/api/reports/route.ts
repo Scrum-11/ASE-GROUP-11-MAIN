@@ -5,7 +5,7 @@ import {generateReport,getLatestGroupReports} from "@/backend/reports_notificati
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-
+    
         const { studentId,groupId,startDate,endDate  } = body;
         if(!studentId||!groupId||!startDate||!endDate){return NextResponse.json({error:"Required field is missing"},{status:400})}
         //TEMP ID USE MARIOS LOGIN ID
