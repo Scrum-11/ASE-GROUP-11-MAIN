@@ -5,6 +5,8 @@ import styles from "./dashboard.module.css";
 import { demoGroup } from "@/lib/engagement/demoGroup";
 import type { GroupActivity } from "@/lib/engagement/engagementService";
 
+import Link from "next/link"
+
 const TEST_USER = JSON.stringify({ userId: 7, role: "SUPERVISOR", groupIds: [3, 5] });
 
 const SHAPES = ["circle", "square", "triangle", "diamond"] as const;
@@ -84,8 +86,11 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
     <main className={styles.page}>
       <p className={styles.crumb}>My groups › {demoGroup.name}</p>
       <h1>{demoGroup.name}: engagement dashboard</h1>
-      <p className={styles.updated}>Last updated: 10 Nov 2026, 02:00 (data is collected once a day)</p>
-
+      <p className={styles.updated}>Last updated: 10
+        Nov 2026, 02:00 (data is collected once a day)</p>
+     
+      <div className="d-flex flex-column flex-md-row">
+      
       <form className={styles.filters} onSubmit={onApply}>
         <div className={styles.field}>
           <label htmlFor="stat">Statistic</label>
@@ -112,7 +117,11 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
           </p>
         )}
       </form>
-
+       <section className={`${styles.card} mx-1 align-items-center  justify-content-around text-center`}>
+          <h6 className="mb-3">Individual engagement reports</h6>
+          <Link href = {`/groups/${groupId}/reports`} className={styles.apply}>View Reports</Link>
+        </section>
+      </div>
       {loading && <p>Loading activity…</p>}
 
       {!loading && data && data.students.length === 0 && (
@@ -194,7 +203,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
             </table>
           </section>
 
-          
+
         </>
       )}
     </main>

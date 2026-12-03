@@ -3,7 +3,7 @@ import ReportCard from "@/components/reportcard";
 
 import './reports.modules.css';
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams,useParams } from "next/navigation";
 import { json } from "stream/consumers";
 import { report } from "process";
 import { convertToTypeScriptDate } from "@/utility/datetimeconverter"
@@ -26,8 +26,8 @@ interface student{
 }
 
 function ReportsContent() {
-    
-    const groupid = Number(useSearchParams().get("groupId"))
+    const params = useParams<{groupId:string}>();
+    const groupid = Number(params.groupId);
     const [startDate, selectStartDate] = useState("");
     const [endDate, selectEndDate] = useState("");
     const [selectedStudent, setSelectedStudent] = useState("ALLSTUDENTS");
