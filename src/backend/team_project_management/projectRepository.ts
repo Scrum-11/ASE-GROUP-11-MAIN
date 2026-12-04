@@ -12,6 +12,16 @@ export interface ProjectRow extends RowDataPacket {
     CreatedAt: Date;
 }
 
+export interface MaterialRow extends RowDataPacket {
+    ProjectMaterialID: number;
+    ProjectID: number;
+    FileName: string;
+    FileType: "pdf" | "docx";
+    FileSizeBytes: number;
+    FilePath: string;
+    UploadedAt: Date;
+}
+
 interface CountRow extends RowDataPacket {
     groupCount: number;
 }
@@ -76,4 +86,28 @@ export async function projectHasGroups(projectId: number): Promise<boolean> {
     );
 
     return rows[0].groupCount > 0;
+}
+
+export async function addProjectMaterial(
+    projectId: number,
+    fileName: string,
+    fileType: "pdf" | "docx",
+    fileSizeBytes: number,
+    filePath: string
+): Promise<number> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "INSERT INTO projectmaterials (ProjectID, FileName, FileType, FileSizeBytes, FilePath) VALUES (?, ?, ?, ?, ?)",
+        [projectId, fileName, fileType, fileSizeBytes, filePath]
+    );
+
+    return result.insertId;
+}
+
+export async function getProjectMaterials(projectId: number): Promise<MaterialRow[]> {
+    const [rows] = await pool.execute<MaterialRow[]>(
+        "SELECT ProjectMaterialID, ProjectID, FileName, FileType, FileSizeBytes, FilePath, UploadedAt FROM projectmaterials WHERE ProjectID = ? ORDER BY UploadedAt DESC",
+        [projectId]
+    );
+
+    return rows;
 }

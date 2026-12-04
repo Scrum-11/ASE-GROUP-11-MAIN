@@ -1,8 +1,23 @@
 // S3 Team Management - group repository
-// Database functions for groups, members and supervisors (used by S7 reports and S5/S6 dashboard)
+// Database functions for groups, members, supervisors and links (also used by S7 reports and S5/S6 dashboard)
 
 import pool from "../database";
-import { RowDataPacket } from "mysql2";
+import { RowDataPacket, ResultSetHeader } from "mysql2";
+
+export interface GroupRow extends RowDataPacket {
+    GroupID: number;
+    ProjectID: number;
+    GroupName: string;
+    SupervisorID: number | null;
+}
+
+export interface LinkRow extends RowDataPacket {
+    LinkID: number;
+    GroupID: number;
+    Platform: "GitHub" | "Trello";
+    URL: string;
+    UpdatedAt: Date;
+}
 
 interface SupervisorRow extends RowDataPacket {
     SupervisorID: number | null;
@@ -14,6 +29,10 @@ interface MemberRow extends RowDataPacket {
 
 interface GroupIdRow extends RowDataPacket {
     GroupID: number;
+}
+
+interface CountRow extends RowDataPacket {
+    memberCount: number;
 }
 
 export async function getGroupSupervisorIDFromGroupID(groupId: number): Promise<number | null> {
@@ -50,4 +69,89 @@ export async function getGroupIDsForModuleLeader(userId: number): Promise<number
     );
 
     return rows.map((row) => row.GroupID);
+}
+
+export async function getGroupsByProject(projectId: number): Promise<GroupRow[]> {
+    const [rows] = await pool.execute<GroupRow[]>(
+        "SELECT GroupID, ProjectID, GroupName, SupervisorID FROM projectgroups WHERE ProjectID = ? ORDER BY GroupName ASC",
+        [projectId]
+    );
+
+    return rows;
+}
+
+export async function getGroupById(groupId: number): Promise<GroupRow | null> {
+    const [rows] = await pool.execute<GroupRow[]>(
+        "SELECT GroupID, ProjectID, GroupName, SupervisorID FROM projectgroups WHERE GroupID = ?",
+        [groupId]
+    );
+
+    return rows[0] ?? null;
+}
+
+export async function createGroup(
+    projectId: number,
+    groupName: string,
+    supervisorId: number | null
+): Promise<number> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "INSERT INTO projectgroups (ProjectID, GroupName, SupervisorID) VALUES (?, ?, ?)",
+        [projectId, groupName, supervisorId]
+    );
+
+    return result.insertId;
+}
+
+export async function isStudentInProject(projectId: number, userId: number): Promise<boolean> {
+    const [rows] = await pool.execute<CountRow[]>(
+        "SELECT COUNT(*) AS memberCount FROM groupmembers WHERE ProjectID = ? AND UserID = ?",
+        [projectId, userId]
+    );
+
+    return rows[0].memberCount > 0;
+}
+
+export async function addGroupMember(
+    groupId: number,
+    projectId: number,
+    userId: number
+): Promise<number> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "INSERT INTO groupmembers (GroupID, ProjectID, UserID) VALUES (?, ?, ?)",
+        [groupId, projectId, userId]
+    );
+
+    return result.insertId;
+}
+
+export async function setGroupSupervisor(
+    groupId: number,
+    supervisorId: number | null
+): Promise<boolean> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "UPDATE projectgroups SET SupervisorID = ? WHERE GroupID = ?",
+        [supervisorId, groupId]
+    );
+
+    return result.affectedRows > 0;
+}
+
+export async function getGroupLinks(groupId: number): Promise<LinkRow[]> {
+    const [rows] = await pool.execute<LinkRow[]>(
+        "SELECT LinkID, GroupID, Platform, URL, UpdatedAt FROM grouplinks WHERE GroupID = ?",
+        [groupId]
+    );
+
+    return rows;
+}
+
+export async function saveGroupLink(
+    groupId: number,
+    platform: "GitHub" | "Trello",
+    url: string
+): Promise<void> {
+    await pool.execute<ResultSetHeader>(
+        "INSERT INTO grouplinks (GroupID, Platform, URL) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE URL = VALUES(URL)",
+        [groupId, platform, url]
+    );
 }
