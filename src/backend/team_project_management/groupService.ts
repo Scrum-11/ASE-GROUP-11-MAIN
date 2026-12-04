@@ -1,0 +1,163 @@
+// S3 Team Management - group service
+// Business rules for groups, members, supervisors and links
+
+import {
+    LinkRow,
+    getUserRoleID,
+    getGroupById,
+    createGroup,
+    isStudentInProject,
+    addGroupMember,
+    setGroupSupervisor,
+    getGroupMembersIDsByGroupID,
+    getGroupLinks,
+    saveGroupLink
+} from "./groupRepository";
+import { getProjectById } from "./projectRepository";
+import { ServiceError, SessionUser } from "./projectService";
+
+const STUDENT_ROLE_ID = 1;
+const LECTURER_ROLE_ID = 2;
+const MODULE_LEADER_ROLE_ID = 3;
+
+function isDuplicateEntryError(err: unknown): boolean {
+    return typeof err === "object" && err !== null && (err as { code?: string }).code === "ER_DUP_ENTRY";
+}
+
+export async function createGroupInProject(
+    user: SessionUser,
+    projectId: number,
+    groupName: string
+): Promise<number> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const project = await getProjectById(projectId);
+    if (!project) {
+        throw new ServiceError("Project not found", 404);
+    }
+
+    if (project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const cleanGroupName = groupName.trim();
+    if (!cleanGroupName) {
+        throw new ServiceError("Group name is required", 400);
+    }
+
+    try {
+        return await createGroup(projectId, cleanGroupName, null);
+    } catch (err) {
+        if (isDuplicateEntryError(err)) {
+            throw new ServiceError("A group with this name already exists in this project", 409);
+        }
+        throw err;
+    }
+}
+
+export async function addStudentToGroup(
+    user: SessionUser,
+    groupId: number,
+    studentId: number
+): Promise<number> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const group = await getGroupById(groupId);
+    if (!group) {
+        throw new ServiceError("Group not found", 404);
+    }
+
+    const project = await getProjectById(group.ProjectID);
+    if (!project || project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const roleId = await getUserRoleID(studentId);
+    if (roleId !== STUDENT_ROLE_ID) {
+        throw new ServiceError("Selected user is not a student", 400);
+    }
+
+    const alreadyAssigned = await isStudentInProject(group.ProjectID, studentId);
+    if (alreadyAssigned) {
+        throw new ServiceError("This student is already assigned to a group in this project", 409);
+    }
+
+    try {
+        return await addGroupMember(groupId, group.ProjectID, studentId);
+    } catch (err) {
+        if (isDuplicateEntryError(err)) {
+            throw new ServiceError("This student is already assigned to a group in this project", 409);
+        }
+        throw err;
+    }
+}
+
+export async function assignSupervisor(
+    user: SessionUser,
+    groupId: number,
+    supervisorId: number | null
+): Promise<boolean> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const group = await getGroupById(groupId);
+    if (!group) {
+        throw new ServiceError("Group not found", 404);
+    }
+
+    const project = await getProjectById(group.ProjectID);
+    if (!project || project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    if (supervisorId !== null) {
+        const roleId = await getUserRoleID(supervisorId);
+        if (roleId !== LECTURER_ROLE_ID) {
+            throw new ServiceError("Selected user is not a lecturer", 400);
+        }
+    }
+
+    return setGroupSupervisor(groupId, supervisorId);
+}
+
+export async function saveLink(
+    user: SessionUser,
+    groupId: number,
+    platform: "GitHub" | "Trello",
+    url: string
+): Promise<void> {
+    const group = await getGroupById(groupId);
+    if (!group) {
+        throw new ServiceError("Group not found", 404);
+    }
+
+    const memberIds = await getGroupMembersIDsByGroupID(groupId);
+    if (!memberIds.includes(user.UserID)) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const cleanUrl = url.trim();
+    if (platform === "GitHub" && !cleanUrl.startsWith("https://github.com/")) {
+        throw new ServiceError("GitHub link must start with https://github.com/", 400);
+    }
+
+    if (platform === "Trello" && !cleanUrl.startsWith("https://trello.com/")) {
+        throw new ServiceError("Trello link must start with https://trello.com/", 400);
+    }
+
+    await saveGroupLink(groupId, platform, cleanUrl);
+}
+
+export async function getLinks(groupId: number): Promise<LinkRow[]> {
+    const group = await getGroupById(groupId);
+    if (!group) {
+        throw new ServiceError("Group not found", 404);
+    }
+
+    return getGroupLinks(groupId);
+}

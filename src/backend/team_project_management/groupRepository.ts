@@ -23,6 +23,10 @@ interface SupervisorRow extends RowDataPacket {
     SupervisorID: number | null;
 }
 
+interface RoleRow extends RowDataPacket {
+    RoleID: number;
+}
+
 interface MemberRow extends RowDataPacket {
     UserID: number;
 }
@@ -42,6 +46,15 @@ export async function getGroupSupervisorIDFromGroupID(groupId: number): Promise<
     );
 
     return rows[0]?.SupervisorID ?? null;
+}
+
+export async function getUserRoleID(userId: number): Promise<number | null> {
+    const [rows] = await pool.execute<RoleRow[]>(
+        "SELECT RoleID FROM users WHERE UserID = ?",
+        [userId]
+    );
+
+    return rows[0]?.RoleID ?? null;
 }
 
 export async function getGroupMembersIDsByGroupID(groupId: number): Promise<number[]> {
