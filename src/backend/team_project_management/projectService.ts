@@ -82,6 +82,23 @@ export async function getMyProjects(user: SessionUser): Promise<ProjectRow[]> {
     return getProjectsByModuleLeader(user.UserID);
 }
 
+export async function getProjectForUser(user: SessionUser, projectId: number): Promise<ProjectRow> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const project = await getProjectById(projectId);
+    if (!project) {
+        throw new ServiceError("Project not found", 404);
+    }
+
+    if (project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    return project;
+}
+
 export async function editProject(
     user: SessionUser,
     projectId: number,

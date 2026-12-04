@@ -2,8 +2,10 @@
 // Business rules for groups, members, supervisors and links
 
 import {
+    GroupRow,
     LinkRow,
     getUserRoleID,
+    getGroupsByProject,
     getGroupById,
     createGroup,
     isStudentInProject,
@@ -22,6 +24,26 @@ const MODULE_LEADER_ROLE_ID = 3;
 
 function isDuplicateEntryError(err: unknown): boolean {
     return typeof err === "object" && err !== null && (err as { code?: string }).code === "ER_DUP_ENTRY";
+}
+
+export async function listGroupsInProject(
+    user: SessionUser,
+    projectId: number
+): Promise<GroupRow[]> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const project = await getProjectById(projectId);
+    if (!project) {
+        throw new ServiceError("Project not found", 404);
+    }
+
+    if (project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    return getGroupsByProject(projectId);
 }
 
 export async function createGroupInProject(
