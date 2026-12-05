@@ -1,10 +1,8 @@
-// S3 Team Management - group service
-// Business rules for groups, members, supervisors and links
-
 import {
     GroupRow,
     LinkRow,
     UserSummaryRow,
+    StudentGroupRow,
     getUserRoleID,
     getUsersByRole,
     getGroupsByProject,
@@ -15,6 +13,7 @@ import {
     setGroupSupervisor,
     getGroupMembersIDsByGroupID,
     getGroupMembersWithNames,
+    getGroupsForStudent,
     getGroupLinks,
     saveGroupLink
 } from "./groupRepository";
@@ -25,8 +24,47 @@ const STUDENT_ROLE_ID = 1;
 const LECTURER_ROLE_ID = 2;
 const MODULE_LEADER_ROLE_ID = 3;
 
+export interface StudentGroupDetails {
+    GroupID: number;
+    GroupName: string;
+    ProjectID: number;
+    Title: string;
+    FirstName: string | null;
+    LastName: string | null;
+    members: UserSummaryRow[];
+    links: LinkRow[];
+}
+
 function isDuplicateEntryError(err: unknown): boolean {
     return typeof err === "object" && err !== null && (err as { code?: string }).code === "ER_DUP_ENTRY";
+}
+
+export async function getMyGroups(user: SessionUser): Promise<StudentGroupDetails[]> {
+    if (user.RoleID !== STUDENT_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const groups: StudentGroupRow[] = await getGroupsForStudent(user.UserID);
+
+    return Promise.all(
+        groups.map(async (group) => {
+            const [members, links] = await Promise.all([
+                getGroupMembersWithNames(group.GroupID),
+                getGroupLinks(group.GroupID)
+            ]);
+
+            return {
+                GroupID: group.GroupID,
+                GroupName: group.GroupName,
+                ProjectID: group.ProjectID,
+                Title: group.Title,
+                FirstName: group.FirstName,
+                LastName: group.LastName,
+                members,
+                links
+            };
+        })
+    );
 }
 
 export async function listPeopleForProject(

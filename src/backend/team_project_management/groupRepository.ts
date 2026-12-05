@@ -1,6 +1,3 @@
-// S3 Team Management - group repository
-// Database functions for groups, members, supervisors and links (also used by S7 reports and S5/S6 dashboard)
-
 import pool from "../database";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 
@@ -23,6 +20,15 @@ export interface UserSummaryRow extends RowDataPacket {
     UserID: number;
     FirstName: string;
     LastName: string;
+}
+
+export interface StudentGroupRow extends RowDataPacket {
+    GroupID: number;
+    GroupName: string;
+    ProjectID: number;
+    Title: string;
+    FirstName: string | null;
+    LastName: string | null;
 }
 
 interface SupervisorRow extends RowDataPacket {
@@ -85,6 +91,15 @@ export async function getGroupMembersWithNames(groupId: number): Promise<UserSum
     const [rows] = await pool.execute<UserSummaryRow[]>(
         "SELECT u.UserID, u.FirstName, u.LastName FROM groupmembers gm JOIN users u ON gm.UserID = u.UserID WHERE gm.GroupID = ? ORDER BY u.LastName ASC",
         [groupId]
+    );
+
+    return rows;
+}
+
+export async function getGroupsForStudent(userId: number): Promise<StudentGroupRow[]> {
+    const [rows] = await pool.execute<StudentGroupRow[]>(
+        "SELECT pg.GroupID, pg.GroupName, p.ProjectID, p.Title, u.FirstName, u.LastName FROM groupmembers gm JOIN projectgroups pg ON gm.GroupID = pg.GroupID JOIN projects p ON pg.ProjectID = p.ProjectID LEFT JOIN users u ON pg.SupervisorID = u.UserID WHERE gm.UserID = ? ORDER BY p.Title ASC",
+        [userId]
     );
 
     return rows;
