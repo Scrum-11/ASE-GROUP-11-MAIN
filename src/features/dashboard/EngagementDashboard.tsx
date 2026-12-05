@@ -122,6 +122,10 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
           <Link href = {`/groups/${groupId}/reports`} className={styles.apply}>View Reports</Link>
         </section>
       </div>
+       <div className={styles.threshold}>
+          <h6 >Engagement Rules</h6>
+          
+       </div>
       {loading && <p>Loading activity…</p>}
 
       {!loading && data && data.students.length === 0 && (

@@ -6,6 +6,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams,useParams } from "next/navigation";
 import { json } from "stream/consumers";
 import { report } from "process";
+import Link from "next/link";
 import { convertToTypeScriptDate } from "@/utility/datetimeconverter"
 
 interface reportRow {
@@ -94,7 +95,8 @@ function ReportsContent() {
         <>
             <main className="py-3">
                 <div className="Title">
-                    <h1>Reports </h1>
+                    <h1><Link className = "arrow"href = {`/groups/${groupid}/dashboard`}>{`< `}</Link>
+                    Reports </h1>
                 </div>
                 <div className="section py-3">
 

@@ -20,3 +20,5 @@
 .errorField { border-color: #b02a37; }
 .empty { border: 2px dashed #868e96; padding: 44px 20px; text-align: center; }
 .note { font-size: 14px; color: #343a40; }
+.threshold{border: 1px solid #adb5bd; padding: 2px; margin-bottom: 10px;}
+.thresholdarrow{transform: rotate(90deg); font-weight: bold;}
