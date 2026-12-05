@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, FormEvent } from "react";
+import { useState, useEffect, useCallback, FormEvent, Suspense } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import "../projects.modules.css";
@@ -26,7 +26,7 @@ interface UserSummary {
     LastName: string;
 }
 
-export default function ProjectGroupManagementPage() {
+function GroupManagementContent() {
     const params = useParams<{ projectId: string }>();
     const projectId = params.projectId;
 
@@ -195,9 +195,15 @@ export default function ProjectGroupManagementPage() {
                     group.GroupID === groupId ? { ...group, SupervisorID: supervisorId } : group
                 )
             );
-            setGroupSuccess((prev) => ({ ...prev, [groupId]: "Supervisor updated" }));
+            setGroupSuccess((prev) => ({
+                ...prev,
+                [groupId]: "Supervisor updated"
+            }));
         } catch {
-            setGroupErrors((prev) => ({ ...prev, [groupId]: "Failed to save supervisor" }));
+            setGroupErrors((prev) => ({
+                ...prev,
+                [groupId]: "Failed to save supervisor"
+            }));
         } finally {
             setSavingGroup((prev) => ({ ...prev, [groupId]: false }));
         }
@@ -209,7 +215,10 @@ export default function ProjectGroupManagementPage() {
 
         const rawValue = selectedStudents[groupId] ?? "";
         if (!rawValue) {
-            setGroupErrors((prev) => ({ ...prev, [groupId]: "Please select a student first" }));
+            setGroupErrors((prev) => ({
+                ...prev,
+                [groupId]: "Please select a student first"
+            }));
             return;
         }
 
@@ -461,5 +470,13 @@ export default function ProjectGroupManagementPage() {
                 </div>
             )}
         </main>
+    );
+}
+
+export default function ProjectGroupManagementPage() {
+    return (
+        <Suspense fallback={<p role="status">Loading…</p>}>
+            <GroupManagementContent />
+        </Suspense>
     );
 }
