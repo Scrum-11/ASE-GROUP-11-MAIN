@@ -218,16 +218,17 @@ ALTER TABLE `grouplinks`
 
 --
 -- Test data for table `users`
+-- Local test accounts only. Password for all of them: EngageTest2026!
 --
 
 INSERT IGNORE INTO `users` (`FirstName`, `LastName`, `Email`, `PasswordHash`, `RoleID`, `TwoFactorEnabled`, `TwoFactorContact`) VALUES
-('Sarah', 'Jenkins', 's.jenkins@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 3, 0, NULL),
-('David', 'Patel', 'd.patel@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 2, 0, NULL),
-('Claire', 'Evans', 'c.evans@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 2, 0, NULL),
-('Liam', 'Carter', 'l.carter@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 1, 0, NULL),
-('Priya', 'Shah', 'p.shah@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 1, 0, NULL),
-('Noah', 'Bennett', 'n.bennett@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 1, 0, NULL),
-('Chloe', 'Wright', 'c.wright@engagetrack.ac.uk', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 1, 0, NULL);
+('Sarah', 'Jenkins', 's.jenkins@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 3, 0, NULL),
+('David', 'Patel', 'd.patel@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 2, 0, NULL),
+('Claire', 'Evans', 'c.evans@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 2, 0, NULL),
+('Liam', 'Carter', 'l.carter@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 1, 0, NULL),
+('Priya', 'Shah', 'p.shah@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 1, 0, NULL),
+('Noah', 'Bennett', 'n.bennett@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 1, 0, NULL),
+('Chloe', 'Wright', 'c.wright@engagetrack.ac.uk', '$2b$10$lNSUE.OHOP8jfrqqgJTZ.OVajG4LDxejdml8vm256/iNLwgIl465W', 1, 0, NULL);
 
 
 COMMIT;

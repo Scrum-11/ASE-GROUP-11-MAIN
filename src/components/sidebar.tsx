@@ -28,6 +28,7 @@ export default function Sidebar()
                 </div>
                 <Link href = "/">Home</Link>
                 <Link href = "/notifications">Notifications</Link>
+                <Link href="/projects">Projects</Link>
                 
             </aside>
             </>

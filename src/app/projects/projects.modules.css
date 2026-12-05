@@ -1,0 +1,53 @@
+/* UI-S4-01 Project List styles - matches team colour #08306B */
+
+.projectsPage {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.projectsHeader {
+    border-bottom: 2px solid #08306B;
+    padding-bottom: 0.75rem;
+}
+
+.projectsTitle {
+    color: #08306B;
+    font-weight: 700;
+}
+
+.newProjectBtn {
+    background-color: #08306B;
+    border-color: #08306B;
+    color: #ffffff;
+}
+
+.newProjectBtn:hover,
+.newProjectBtn:focus {
+    background-color: #05204a;
+    border-color: #05204a;
+    color: #ffffff;
+}
+
+.emptyStateBox,
+.projectCard {
+    background-color: #f5f9ff;
+    border: 1px solid #08306B;
+}
+
+.projectCardTitle {
+    color: #08306B;
+    font-weight: 600;
+}
+
+.projectLink {
+    color: #08306B;
+    text-decoration: none;
+}
+
+.projectLink:hover,
+.projectLink:focus {
+    text-decoration: underline;
+}
+
+.projectDate {
+    color: #08306B;
+}
