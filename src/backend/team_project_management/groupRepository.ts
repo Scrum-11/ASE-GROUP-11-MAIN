@@ -19,6 +19,12 @@ export interface LinkRow extends RowDataPacket {
     UpdatedAt: Date;
 }
 
+export interface UserSummaryRow extends RowDataPacket {
+    UserID: number;
+    FirstName: string;
+    LastName: string;
+}
+
 interface SupervisorRow extends RowDataPacket {
     SupervisorID: number | null;
 }
@@ -57,6 +63,15 @@ export async function getUserRoleID(userId: number): Promise<number | null> {
     return rows[0]?.RoleID ?? null;
 }
 
+export async function getUsersByRole(roleId: number): Promise<UserSummaryRow[]> {
+    const [rows] = await pool.execute<UserSummaryRow[]>(
+        "SELECT UserID, FirstName, LastName FROM users WHERE RoleID = ? ORDER BY LastName ASC",
+        [roleId]
+    );
+
+    return rows;
+}
+
 export async function getGroupMembersIDsByGroupID(groupId: number): Promise<number[]> {
     const [rows] = await pool.execute<MemberRow[]>(
         "SELECT UserID FROM groupmembers WHERE GroupID = ?",
@@ -64,6 +79,15 @@ export async function getGroupMembersIDsByGroupID(groupId: number): Promise<numb
     );
 
     return rows.map((row) => row.UserID);
+}
+
+export async function getGroupMembersWithNames(groupId: number): Promise<UserSummaryRow[]> {
+    const [rows] = await pool.execute<UserSummaryRow[]>(
+        "SELECT u.UserID, u.FirstName, u.LastName FROM groupmembers gm JOIN users u ON gm.UserID = u.UserID WHERE gm.GroupID = ? ORDER BY u.LastName ASC",
+        [groupId]
+    );
+
+    return rows;
 }
 
 export async function getGroupIDsSupervisedBy(userId: number): Promise<number[]> {

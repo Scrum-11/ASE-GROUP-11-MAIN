@@ -4,7 +4,9 @@
 import {
     GroupRow,
     LinkRow,
+    UserSummaryRow,
     getUserRoleID,
+    getUsersByRole,
     getGroupsByProject,
     getGroupById,
     createGroup,
@@ -12,6 +14,7 @@ import {
     addGroupMember,
     setGroupSupervisor,
     getGroupMembersIDsByGroupID,
+    getGroupMembersWithNames,
     getGroupLinks,
     saveGroupLink
 } from "./groupRepository";
@@ -24,6 +27,52 @@ const MODULE_LEADER_ROLE_ID = 3;
 
 function isDuplicateEntryError(err: unknown): boolean {
     return typeof err === "object" && err !== null && (err as { code?: string }).code === "ER_DUP_ENTRY";
+}
+
+export async function listPeopleForProject(
+    user: SessionUser,
+    projectId: number
+): Promise<{ students: UserSummaryRow[]; lecturers: UserSummaryRow[] }> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const project = await getProjectById(projectId);
+    if (!project) {
+        throw new ServiceError("Project not found", 404);
+    }
+
+    if (project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const [students, lecturers] = await Promise.all([
+        getUsersByRole(STUDENT_ROLE_ID),
+        getUsersByRole(LECTURER_ROLE_ID)
+    ]);
+
+    return { students, lecturers };
+}
+
+export async function listGroupMembers(
+    user: SessionUser,
+    groupId: number
+): Promise<UserSummaryRow[]> {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    const group = await getGroupById(groupId);
+    if (!group) {
+        throw new ServiceError("Group not found", 404);
+    }
+
+    const project = await getProjectById(group.ProjectID);
+    if (!project || project.ModuleLeaderID !== user.UserID) {
+        throw new ServiceError("Access denied", 403);
+    }
+
+    return getGroupMembersWithNames(groupId);
 }
 
 export async function listGroupsInProject(
