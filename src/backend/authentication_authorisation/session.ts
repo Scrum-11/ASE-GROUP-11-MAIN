@@ -8,7 +8,7 @@ export async function createSession(userId: number) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
 
     await pool.execute(
-        "INSERT INTO Sessions (UserID, TokenHash, CreatedAt, ExpiresAt) VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY))",
+        "INSERT INTO sessions (UserID, TokenHash, CreatedAt, ExpiresAt) VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 1 DAY))",
         [userId, tokenHash]
     );
 
@@ -19,11 +19,11 @@ export async function checkSessions(token: string) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
 
     const [users] = await pool.execute<RowDataPacket[]>(
-        `SELECT Users.UserID, Users.FirstName, Users.LastName, Users.Email, Users.RoleID
-         FROM Sessions
-         JOIN Users ON Sessions.UserID = Users.UserID
-         WHERE Sessions.TokenHash = ?
-         AND Sessions.ExpiresAt > NOW()`,
+        `SELECT users.UserID, users.FirstName, users.LastName, users.Email, users.RoleID
+         FROM sessions
+         JOIN users ON sessions.UserID = users.UserID
+         WHERE sessions.TokenHash = ?
+         AND sessions.ExpiresAt > NOW()`,
         [tokenHash]
     );
 
@@ -34,7 +34,7 @@ export async function deleteSession(token: string) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
 
     await pool.execute(
-        "DELETE FROM Sessions WHERE TokenHash = ?",
+        "DELETE FROM sessions WHERE TokenHash = ?",
         [tokenHash]
     );
 }
