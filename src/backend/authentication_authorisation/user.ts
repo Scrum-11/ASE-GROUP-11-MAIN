@@ -23,7 +23,7 @@ export async function registerUser(
     }
 
     const [existingUsers] = await pool.execute(
-        "SELECT UserID FROM Users WHERE Email = ?",
+        "SELECT UserID FROM users WHERE Email = ?",
         [email]
     );
 
@@ -32,7 +32,7 @@ export async function registerUser(
     }
 
     const [roles] = await pool.execute<Role[]>(
-        "SELECT RoleID FROM Roles WHERE RoleName = ?",
+        "SELECT RoleID FROM roles WHERE RoleName = ?",
         ["Student"]
     );
 
@@ -43,7 +43,7 @@ export async function registerUser(
     const passwordHash = await bcrypt.hash(password, 10);
 
     const [result] = await pool.execute<ResultSetHeader>(
-        `INSERT INTO Users (FirstName, LastName, Email, PasswordHash, RoleID, TwoFactorEnabled) VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO users (FirstName, LastName, Email, PasswordHash, RoleID, TwoFactorEnabled) VALUES (?, ?, ?, ?, ?, ?)`,
         [
             firstName,
             lastName,
@@ -76,7 +76,7 @@ export async function loginUser(email: string, password: string) {
     }
 
     const [users] = await pool.execute<LoginUser[]>(
-        "SELECT * FROM Users WHERE Email = ?",
+        "SELECT * FROM users WHERE Email = ?",
         [email]
     );
 
@@ -90,7 +90,7 @@ export async function loginUser(email: string, password: string) {
         throw new Error("Incorrect password.");
     }
     await pool.execute(
-        "INSERT INTO LoginHistory (UserID) VALUES (?)",
+        "INSERT INTO loginhistory (UserID) VALUES (?)",
         [user.UserID]
     );
     return {

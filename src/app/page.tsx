@@ -1,9 +1,24 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { checkSessions } from "@/backend/authentication_authorisation/session";
 
-export default function Home() {
+export default async function Home() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("sessionToken")?.value;
+
+    if (!token) {
+        redirect("/authentication/login");
+    }
+
+    const user = await checkSessions(token);
+
+    if (!user) {
+        redirect("/authentication/login");
+    }
+
     return (
-        <>
-        <h1>Welcome to the Home Page</h1>
-        <p>This is the main content of the home page.</p>
-        </>
+        <main>
+            <h1>Welcome to EngageTrack 2.0</h1>
+        </main>
     );
 }
