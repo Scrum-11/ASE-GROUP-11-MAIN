@@ -42,6 +42,15 @@ export async function saveEngagementThreshold(supervisorId: number, groupId: num
     if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) { throw new Error("Invalid date range") }
 
     const id = randomBytes(15).toString("hex");
-
-    
+    await pool.execute(`
+            INSERT INTO engagementthreshold(EngagementThresholdID, GroupID, SupervisorID, GithubCommits, TrelloCards, Logins, StartDate, EndDate) 
+            VALUES(?,?,?,?,?,?,?,?) 
+            ON DUPLICATE KEY UPDATE
+            GithubCommits = VALUES(GithubCommits),
+            TrelloCards = VALUES(TrelloCards),
+            Logins = VALUES(Logins),
+            StartDate = VALUES(StartDate),
+            EndDate = VALUES(EndDate)`
+        ,[id,groupId,supervisorId,groupId,githubCommits,TrelloCards,logins,startDate,endDate])
+    return getEngagementThreshold(supervisorId,groupId);
 }
