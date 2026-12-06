@@ -51,6 +51,6 @@ export async function saveEngagementThreshold(supervisorId: number, groupId: num
             Logins = VALUES(Logins),
             StartDate = VALUES(StartDate),
             EndDate = VALUES(EndDate)`
-        ,[id,groupId,supervisorId,groupId,githubCommits,TrelloCards,logins,startDate,endDate])
+        ,[id,groupId,supervisorId,githubCommits,TrelloCards,logins,startDate,endDate])
     return getEngagementThreshold(supervisorId,groupId);
 }

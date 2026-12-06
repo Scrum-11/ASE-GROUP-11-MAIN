@@ -24,15 +24,16 @@ export async function PUT(request: Request) {
         const body = await request.json();
     
         const {groupId,githubCommits,TrelloCards,logins,startDate,endDate  } = body;
-        if(!groupId||!githubCommits||!TrelloCards||!logins||!startDate||!endDate){return NextResponse.json({error:"Required field is missing"},{status:400})}
+        if(!groupId||githubCommits===undefined||TrelloCards===undefined||logins === undefined||!startDate||!endDate){return NextResponse.json({error:"Required field is missing"},{status:400})}
         //TEMP ID USE MARIOS LOGIN ID
         const supervisorId = 1;
         const threshold = await saveEngagementThreshold(supervisorId,Number(groupId),Number(githubCommits),Number(TrelloCards),Number(logins),startDate,endDate  );
+        return NextResponse.json({threshold},{status:200});
     }
       catch (error) {
         console.error("Threshold generation error:", error);
         return NextResponse.json(
-            {error:"Threshold generation failed"},
+            {error: error instanceof Error ? error.message : String(error)},
             { status: 500 }
         );
     }
