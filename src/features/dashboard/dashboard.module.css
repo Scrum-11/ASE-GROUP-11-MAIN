@@ -7,7 +7,7 @@
 .control { border: 2px solid #495057; padding: 8px 10px; font-size: 15px; background: #fff; }
 .control:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
 .apply { border: 2px solid #1a1a1a; background: #1a1a1a; color: #fff;
-  padding: 9px 22px; font-size: 15px; font-weight: 600; }
+  padding: 9px 22px; font-size: 15px; font-weight: 600; text-decoration: none;}
 .apply:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
 .card { border: 1px solid #adb5bd; padding: 18px; margin-bottom: 20px; }
 .legend { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
@@ -20,3 +20,5 @@
 .errorField { border-color: #b02a37; }
 .empty { border: 2px dashed #868e96; padding: 44px 20px; text-align: center; }
 .note { font-size: 14px; color: #343a40; }
+.threshold{border: 1px solid #adb5bd; padding: 2px; margin-bottom: 10px;}
+.thresholdarrow{transform: rotate(90deg); font-weight: bold;}
