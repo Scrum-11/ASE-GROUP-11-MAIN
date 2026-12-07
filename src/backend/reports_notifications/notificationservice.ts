@@ -24,7 +24,7 @@ export async function getUsersNotifications(userId:number):Promise<NotificationR
 }
 
 export async function createNotification(userId:number,ReportId: string|null,title:string,content:string) :Promise<NotificationRow>{
-    if (!Number.isInteger(userId)||userId<=0){throw new Error("Invalid User ID")}
+    if (!Number.isInteger(userId)){throw new Error("Invalid User ID")}
     if (!title.trim()||!content.trim()){throw new Error("Must have a title and content")}
     
     const [result] = await pool.execute<ResultSetHeader>(
