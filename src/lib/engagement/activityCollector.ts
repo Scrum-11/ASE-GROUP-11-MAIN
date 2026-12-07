@@ -12,6 +12,8 @@ export type GroupInfo = {
 export type CollectionResult = {
   status: "success" | "failed";
   commitsSaved: number;
+  commitsFetched?: number;
+  commitsUnattributed?: number;
   error?: string;
 };
 
@@ -27,13 +29,23 @@ export class ActivityCollector {
       const commits = await this.adapter.getCommits(group.repoOwner, group.repoName, since);
 
       const counts = new Map<string, number>();
+      let attributed = 0;
 
       for (const commit of commits) {
         const member = group.members.find((m) => m.githubUsername === commit.githubUsername);
         if (!member) continue;
 
+        attributed++;
         const key = `${member.studentId}|${commit.date}`;
         counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+
+      // Keep any login already recorded for these days: saveDaily writes the
+      // whole row, so without this a commit collection would reset LoggedIn.
+      const existing = await this.repository.findByGroup(group.groupId, since, "9999-12-31");
+      const loginByKey = new Map<string, boolean>();
+      for (const row of existing) {
+        loginByKey.set(`${row.studentId}|${row.date}`, row.loggedIn);
       }
 
       for (const [key, commitCount] of counts) {
@@ -43,11 +55,16 @@ export class ActivityCollector {
           groupId: group.groupId,
           date,
           commitCount,
-          loggedIn: false,
+          loggedIn: loginByKey.get(key) ?? false,
         });
       }
 
-      return { status: "success", commitsSaved: commits.length };
+      return {
+        status: "success",
+        commitsSaved: attributed,
+        commitsFetched: commits.length,
+        commitsUnattributed: commits.length - attributed,
+      };
     } catch (error) {
       return {
         status: "failed",
