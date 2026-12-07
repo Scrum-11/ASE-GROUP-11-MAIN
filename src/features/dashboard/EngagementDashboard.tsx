@@ -5,6 +5,12 @@ import styles from "./dashboard.module.css";
 import { demoGroup } from "@/lib/engagement/demoGroup";
 import type { GroupActivity } from "@/lib/engagement/engagementService";
 
+function daysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
 const TEST_USER = JSON.stringify({ userId: 7, role: "SUPERVISOR", groupIds: [3, 5] });
 
 const SHAPES = ["circle", "square", "triangle", "diamond"] as const;
@@ -24,16 +30,10 @@ function nameFor(studentId: number) {
   return demoGroup.members.find((m) => m.studentId === studentId)?.name ?? `Student ${studentId}`;
 }
 
-function daysAgo(n: number) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
-
 export default function EngagementDashboard({ groupId }: { groupId: number }) {
   const [statistic, setStatistic] = useState("commits");
-  const [from, setFrom] = useState("2026-11-01");
-  const [to, setTo] = useState("2026-11-09");
+  const [from, setFrom] = useState(daysAgo(30));
+  const [to, setTo] = useState(daysAgo(0));
   const [data, setData] = useState<GroupActivity | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -84,7 +84,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
     <main className={styles.page}>
       <p className={styles.crumb}>My groups › {demoGroup.name}</p>
       <h1>{demoGroup.name}: engagement dashboard</h1>
-      <p className={styles.updated}>Last updated: 10 Nov 2026, 02:00 (data is collected once a day)</p>
+      <p className={styles.updated}>Activity data is collected from GitHub once a day.</p>
 
       <form className={styles.filters} onSubmit={onApply}>
         <div className={styles.field}>
@@ -193,8 +193,6 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
               </tbody>
             </table>
           </section>
-
-          
         </>
       )}
     </main>
