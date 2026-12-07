@@ -1,5 +1,5 @@
 import { SourceAdapter } from "./adapters/sourceAdapter";
-import { ActivityRepository } from "./activityRepository";
+import { ActivityStore } from "./activityStore";
 import { LoginProvider } from "./providers/loginProvider";
 
 export type GroupInfo = {
@@ -18,7 +18,7 @@ export type CollectionResult = {
 export class ActivityCollector {
   constructor(
     private adapter: SourceAdapter,
-    private repository: ActivityRepository,
+    private repository: ActivityStore,
     private loginProvider?: LoginProvider,
   ) {}
 

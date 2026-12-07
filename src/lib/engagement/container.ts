@@ -1,13 +1,20 @@
 import { ActivityRepository } from "./activityRepository";
+import { MySqlActivityRepository } from "./mysqlActivityRepository";
 import { EngagementService } from "./engagementService";
+import { ActivityStore } from "./activityStore";
 
-export const activityRepository = new ActivityRepository();
+const useDatabase = process.env.USE_DB === "true";
+
+export const activityRepository: ActivityStore = useDatabase
+  ? new MySqlActivityRepository()
+  : new ActivityRepository();
+
 export const engagementService = new EngagementService(activityRepository);
 
 let seeded = false;
 
 export async function seedDemoData(): Promise<void> {
-  if (seeded) return;
+  if (useDatabase || seeded) return;
   seeded = true;
 
   const days = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"];
@@ -28,4 +35,4 @@ export async function seedDemoData(): Promise<void> {
       });
     }
   }
-} 
+}
