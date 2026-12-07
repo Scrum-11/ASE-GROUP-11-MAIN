@@ -26,7 +26,7 @@ export default function Login() {
                 return;
             }
 
-            window.location.href = "/dashboard";
+            window.location.href = "http://localhost:3000/";
 
         } catch (error) {
             console.error("Login error:", error);

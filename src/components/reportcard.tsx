@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import './reportcard.modules.css';
 
-export default function ReportCard({studentName,Message,GithubCommits,Logins,TrelloCards,StartDate,EndDate }: Readonly<{ studentName: string, Message: string, GithubCommits: number, Logins: number, TrelloCards: number, StartDate: Date, EndDate: Date }>) {
+export default function ReportCard({studentName,Message,GithubCommits,Logins,TrelloCards,StartDate,EndDate }: Readonly<{ studentName: string, Message: string, GithubCommits: number, Logins: number, TrelloCards: number, StartDate: string, EndDate: string }>) {
     const total = GithubCommits + Logins + TrelloCards;
     const maxwidth = 80;
     const GithubCommitsWidth = (total > 0) ? (GithubCommits / total) * maxwidth : 0;
@@ -28,7 +28,7 @@ export default function ReportCard({studentName,Message,GithubCommits,Logins,Tre
         {!isMobile?
         <div className="d-flex justify-content-between p-1">
             <h2>{studentName}</h2>
-            <h6>{StartDate.toLocaleDateString()} - {EndDate.toLocaleDateString()}</h6>
+            <h6>{StartDate} — {EndDate}</h6>
         </div>
         :<h2>{studentName}</h2>}
         <div className="statholder">
@@ -46,14 +46,14 @@ export default function ReportCard({studentName,Message,GithubCommits,Logins,Tre
             </div>
              <div className={`${!isMobile?"d-flex justify-content-left":"d-flex flex-column-reverse justify-content center"} stat`}>
                 <p className="stat-label" style = {{color: '#2171B5'}}>Trello Cards:</p>
-                <div className="progress-bar" style={{ [isMobile?"height":"width"]: `${TrelloCards}%`
-                , backgroundColor: '#2171B5' }}> {Logins}</div>
+                <div className="progress-bar" style={{ [isMobile?"height":"width"]: `${TrelloCardsWidth}%`
+                , backgroundColor: '#2171B5' }}> {TrelloCards}</div>
             </div> 
             
         </div>  
         <h5>{Message}</h5> 
         {isMobile&&( 
-            <h6>{StartDate.toLocaleDateString()} - {EndDate.toLocaleDateString()}</h6>
+            <h6>{StartDate} — {EndDate}</h6>
         )}
     </div>
     )
