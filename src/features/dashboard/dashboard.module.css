@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 28px 20px 56px;
   background: #f4f6f9;
-  /* paint the background across the full viewport width */
+  
   box-shadow: 0 0 0 100vmax #f4f6f9;
   clip-path: inset(0 -100vmax);
 }
