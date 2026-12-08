@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 async function openDashboard(page: import("@playwright/test").Page) {
   await page.goto("/groups/3/dashboard");
-  // wait until the data has loaded, which means React is ready to respond
+  
   await expect(page.getByRole("heading", { name: "Summary for this period" })).toBeVisible();
 }
 
