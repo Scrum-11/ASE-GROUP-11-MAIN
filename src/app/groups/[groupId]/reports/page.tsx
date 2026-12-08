@@ -3,9 +3,10 @@ import ReportCard from "@/components/reportcard";
 
 import './reports.modules.css';
 import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams,useParams } from "next/navigation";
 import { json } from "stream/consumers";
 import { report } from "process";
+import Link from "next/link";
 import { convertToTypeScriptDate } from "@/utility/datetimeconverter"
 
 interface reportRow {
@@ -26,8 +27,8 @@ interface student{
 }
 
 function ReportsContent() {
-    
-    const groupid = Number(useSearchParams().get("groupId"))
+    const params = useParams<{groupId:string}>();
+    const groupid = Number(params.groupId);
     const [startDate, selectStartDate] = useState("");
     const [endDate, selectEndDate] = useState("");
     const [selectedStudent, setSelectedStudent] = useState("ALLSTUDENTS");
@@ -94,7 +95,8 @@ function ReportsContent() {
         <>
             <main className="py-3">
                 <div className="Title">
-                    <h1>Reports </h1>
+                    <h1><Link className = "arrow"href = {`/groups/${groupid}/dashboard`}>{`< `}</Link>
+                    Reports </h1>
                 </div>
                 <div className="section py-3">
 

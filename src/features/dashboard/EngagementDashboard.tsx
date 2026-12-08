@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import styles from "./dashboard.module.css";
 import { demoGroup } from "@/lib/engagement/demoGroup";
 import type { GroupActivity } from "@/lib/engagement/engagementService";
@@ -30,15 +31,47 @@ function nameFor(studentId: number) {
   return demoGroup.members.find((m) => m.studentId === studentId)?.name ?? `Student ${studentId}`;
 }
 
+function toDateInput(value: string | Date) {
+  const d = new Date(value);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
 export default function EngagementDashboard({ groupId }: { groupId: number }) {
   const [statistic, setStatistic] = useState("commits");
   const [from, setFrom] = useState(daysAgo(30));
   const [to, setTo] = useState(daysAgo(0));
+
+  const [thresholdFrom, setThresholdFrom] = useState(daysAgo(30));
+  const [thresholdTo, setThresholdTo] = useState(daysAgo(0));
+  const [gCommits, setGCommits] = useState(0);
+  const [logins, setLogins] = useState(0);
+  const [trelloCards, setTrelloCards] = useState(0);
+
   const [data, setData] = useState<GroupActivity | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  async function loadThreshold() {
+    try {
+      const response = await fetch(`/api/thresholds?groupId=${groupId}`);
+      if (!response.ok) { return; }
+      const { threshold } = await response.json();
+      if (!threshold) { return; }
+      setGCommits(threshold.GithubCommits);
+      setTrelloCards(threshold.TrelloCards);
+      setLogins(threshold.Logins);
+      setThresholdFrom(toDateInput(threshold.StartDate));
+      setThresholdTo(toDateInput(threshold.EndDate));
+    } catch {
+      // a missing threshold is not an error for the activity view
+    }
+  }
+
   const load = useCallback(async () => {
+    loadThreshold();
+
     setLoading(true);
     setError("");
 
@@ -69,6 +102,26 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
     load();
   }
 
+  async function thresholdApply(e: React.FormEvent) {
+    e.preventDefault();
+    if (thresholdFrom > thresholdTo) {
+      setError("Start date must be before end date.");
+      return;
+    }
+    try {
+      const response = await fetch("/api/thresholds", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ groupId, githubCommits: gCommits, TrelloCards: trelloCards, logins: logins, startDate: thresholdFrom, endDate: thresholdTo })
+      });
+      const data = await response.json();
+      if (!response.ok) { throw new Error(data.error || "Threshold setting failed"); }
+      load();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Threshold data error.");
+    }
+  }
+
   const statLabel = statistic === "commits" ? "Commits" : "Days logged in";
   const dates = data?.students[0]?.days.map((d) => d.date) ?? [];
   const maxValue = Math.max(1, ...(data?.students.flatMap((s) => s.days.map((d) => d.value)) ?? [1]));
@@ -86,32 +139,80 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
       <h1>{demoGroup.name}: engagement dashboard</h1>
       <p className={styles.updated}>Activity data is collected from GitHub once a day.</p>
 
-      <form className={styles.filters} onSubmit={onApply}>
-        <div className={styles.field}>
-          <label htmlFor="stat">Statistic</label>
-          <select id="stat" className={styles.control} value={statistic} onChange={(e) => setStatistic(e.target.value)}>
-            <option value="commits">Commits</option>
-            <option value="logins">Daily logins</option>
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="from">From</label>
-          <input id="from" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
-            value={from} onChange={(e) => setFrom(e.target.value)} />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="to">To</label>
-          <input id="to" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
-            value={to} onChange={(e) => setTo(e.target.value)} />
-        </div>
-        <button type="submit" id="apply" className={styles.apply}>Apply</button>
+      <div className="d-flex flex-column flex-md-row">
 
-        {error && (
-          <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
-            ⚠ {error}
-          </p>
-        )}
-      </form>
+        <form className={styles.filters} onSubmit={onApply}>
+          <div className={styles.field}>
+            <label htmlFor="stat">Statistic</label>
+            <select id="stat" className={styles.control} value={statistic} onChange={(e) => setStatistic(e.target.value)}>
+              <option value="commits">Commits</option>
+              <option value="logins">Daily logins</option>
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="from">From</label>
+            <input id="from" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
+              value={from} onChange={(e) => setFrom(e.target.value)} />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="to">To</label>
+            <input id="to" type="date" className={`${styles.control} ${error && from > to ? styles.errorField : ""}`}
+              value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
+          <button type="submit" id="apply" className={styles.apply}>Apply</button>
+
+          {error && (
+            <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
+              ⚠ {error}
+            </p>
+          )}
+        </form>
+
+        <section className={`${styles.card} mx-1 align-items-center justify-content-around text-center`}>
+          <h6 className="mb-3">Individual engagement reports</h6>
+          <Link href={`/groups/${groupId}/reports`} className={styles.apply}>View Reports</Link>
+        </section>
+      </div>
+
+      <div className={styles.threshold}>
+        <h6>Engagement Rules</h6>
+        <form className="d-flex flex-wrap justify-content-around" onSubmit={thresholdApply}>
+          <div className={styles.field}>
+            <label htmlFor="gCommits">Github Commits</label>
+            <input id="gCommits" type="number" min="0" max="9999" step="1" className={styles.control} value={gCommits} onChange={(e) => setGCommits(Number(e.target.value))} />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="trelloCards">Trello Cards</label>
+            <input id="trelloCards" type="number" min="0" max="9999" step="1" className={styles.control} value={trelloCards} onChange={(e) => setTrelloCards(Number(e.target.value))} />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="logins">Logins</label>
+            <input id="logins" type="number" min="0" max="9999" step="1" className={styles.control} value={logins} onChange={(e) => setLogins(Number(e.target.value))} />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="thresholdFrom">From</label>
+            <input id="thresholdFrom" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+              value={thresholdFrom} onChange={(e) => setThresholdFrom(e.target.value)} />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="thresholdTo">To</label>
+            <input id="thresholdTo" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+              value={thresholdTo} onChange={(e) => setThresholdTo(e.target.value)} />
+          </div>
+
+          <button type="submit" id="applythreshold" className={styles.apply}>Apply</button>
+
+          {error && (
+            <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
+              ⚠ {error}
+            </p>
+          )}
+        </form>
+      </div>
 
       {loading && <p>Loading activity…</p>}
 

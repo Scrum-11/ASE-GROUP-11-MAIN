@@ -44,6 +44,11 @@ p{
     max-width: 500px;
    
 }
+.arrow{
+    text-decoration: none;
+    color: #08306B;
+}
+
 .scrollbar{
     max-width: 1000px;
     max-height: 400px;

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 08:41 PM
+-- Generation Time: Dec 05, 2026 at 02:01 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -46,7 +46,8 @@ CREATE TABLE `engagementthreshold` (
 -- Indexes for table `engagementthreshold`
 --
 ALTER TABLE `engagementthreshold`
-  ADD PRIMARY KEY (`EngagementThresholdID`);
+  ADD PRIMARY KEY (`EngagementThresholdID`),
+  ADD UNIQUE KEY `unique_group_threshold` (`GroupID`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
