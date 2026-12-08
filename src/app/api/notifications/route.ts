@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import {createNotification,getUsersNotifications} from "@/backend/reports_notifications/notificationservice"
 
+import { cookies } from "next/headers";
+import { checkSessions } from "@/backend/authentication_authorisation/session";
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
+        
     
         const { userId,ReportId,title,content  } = body;
         if (!Number.isInteger(userId)){return NextResponse.json({error:"Invalid userId"},{status:400})}
@@ -22,7 +25,15 @@ export async function POST(request: Request) {
 }
 export async function GET(request: NextRequest) {
     try {
-        const userId = Number(request.nextUrl.searchParams.get("userId"))
+        const cookieStore = await cookies();
+        const token = cookieStore.get("sessionToken")?.value;
+
+        if(!token){return NextResponse.json({error:"Unauthorised"},{status:401})};
+        
+        const user = await checkSessions(token);
+        if (!user){return NextResponse.json({error:"Unauthorised"},{status:401})};
+
+        const userId = Number(user.UserID)
         if (!Number.isInteger(userId)){return NextResponse.json({error:"Invalid userId"},{status:400})}
    
         const notifications = await getUsersNotifications(userId)
