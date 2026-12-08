@@ -6,6 +6,8 @@ import styles from "./dashboard.module.css";
 import { demoGroup } from "@/lib/engagement/demoGroup";
 import type { GroupActivity } from "@/lib/engagement/engagementService";
 
+type StudentSeries = GroupActivity["students"][number];
+
 function daysAgo(n: number): string {
   const d = new Date();
   d.setDate(d.getDate() - n);
@@ -125,7 +127,17 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
   }
 
   const statLabel = statistic === "commits" ? "Commits" : "Days logged in";
-  const dates = data?.students[0]?.days.map((d) => d.date) ?? [];
+
+  // Every date any student was active on, so each series is plotted against
+  // the same axis. Plotting by position would put one student's value on
+  // another student's date.
+  const dates = Array.from(
+    new Set(data?.students.flatMap((s) => s.days.map((d) => d.date)) ?? []),
+  ).sort();
+
+  const valueOn = (s: StudentSeries, date: string) =>
+    s.days.find((d) => d.date === date)?.value ?? 0;
+
   const maxValue = Math.max(1, ...(data?.students.flatMap((s) => s.days.map((d) => d.value)) ?? [1]));
 
   const chartW = 1000;
@@ -257,9 +269,9 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
               {data.students.map((s, si) => (
                 <g key={s.studentId}>
                   <polyline fill="none" stroke={COLOURS[si % 4]} strokeWidth="2.5" strokeDasharray={DASHES[si % 4]}
-                    points={s.days.map((d, i) => `${x(i)},${y(d.value)}`).join(" ")} />
-                  {s.days.map((d, i) => (
-                    <Marker key={d.date} shape={SHAPES[si % 4]} colour={COLOURS[si % 4]} cx={x(i)} cy={y(d.value)} />
+                    points={dates.map((d, i) => `${x(i)},${y(valueOn(s, d))}`).join(" ")} />
+                  {dates.map((d, i) => (
+                    <Marker key={d} shape={SHAPES[si % 4]} colour={COLOURS[si % 4]} cx={x(i)} cy={y(valueOn(s, d))} />
                   ))}
                 </g>
               ))}
