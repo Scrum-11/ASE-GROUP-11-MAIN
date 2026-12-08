@@ -22,8 +22,8 @@ test.describe("NFR-S6-02 dashboard performance", () => {
       page.getByRole("heading", { name: "Summary for this period" }),
     ).toBeVisible();
 
-    await page.getByLabel("From", { exact: true }).fill("2026-11-01");
-    await page.getByLabel("To", { exact: true }).fill("2026-11-07");
+    await page.locator("#from").fill("2026-11-17");
+    await page.locator("#to").fill("2026-12-07");
 
     const start = Date.now();
     await page.locator("#apply").click();

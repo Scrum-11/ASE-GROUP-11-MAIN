@@ -48,6 +48,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
   const [gCommits, setGCommits] = useState(0);
   const [logins, setLogins] = useState(0);
   const [trelloCards, setTrelloCards] = useState(0);
+  const [thresholdError, setThresholdError] = useState("");
 
   const [data, setData] = useState<GroupActivity | null>(null);
   const [error, setError] = useState("");
@@ -104,8 +105,9 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
 
   async function thresholdApply(e: React.FormEvent) {
     e.preventDefault();
+    setThresholdError("");
     if (thresholdFrom > thresholdTo) {
-      setError("Start date must be before end date.");
+      setThresholdError("Rule start date must be before the end date.");
       return;
     }
     try {
@@ -118,7 +120,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
       if (!response.ok) { throw new Error(data.error || "Threshold setting failed"); }
       load();
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Threshold data error.");
+      setThresholdError(error instanceof Error ? error.message : "Threshold data error.");
     }
   }
 
@@ -193,22 +195,22 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="thresholdFrom">From</label>
-            <input id="thresholdFrom" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+            <label htmlFor="thresholdFrom">Rule period from</label>
+            <input id="thresholdFrom" type="date" className={`${styles.control} ${thresholdError && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
               value={thresholdFrom} onChange={(e) => setThresholdFrom(e.target.value)} />
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="thresholdTo">To</label>
-            <input id="thresholdTo" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+            <label htmlFor="thresholdTo">Rule period to</label>
+            <input id="thresholdTo" type="date" className={`${styles.control} ${thresholdError && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
               value={thresholdTo} onChange={(e) => setThresholdTo(e.target.value)} />
           </div>
 
           <button type="submit" id="applythreshold" className={styles.apply}>Apply</button>
 
-          {error && (
+          {thresholdError && (
             <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
-              ⚠ {error}
+              ⚠ {thresholdError}
             </p>
           )}
         </form>
