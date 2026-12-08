@@ -1,12 +1,8 @@
-export type DailyActivity = {
-  studentId: number;
-  groupId: number;
-  date: string;
-  commitCount: number;
-  loggedIn: boolean;
-};
+import { ActivityStore, DailyActivity } from "./activityStore";
 
-export class ActivityRepository {
+export type { DailyActivity };
+
+export class ActivityRepository implements ActivityStore {
   private rows = new Map<string, DailyActivity>();
 
   private key(studentId: number, groupId: number, date: string): string {
@@ -16,7 +12,8 @@ export class ActivityRepository {
   async saveDaily(row: DailyActivity): Promise<void> {
     this.rows.set(this.key(row.studentId, row.groupId, row.date), row);
   }
-   async markLogin(studentId: number, groupId: number, date: string, loggedIn: boolean): Promise<void> {
+
+  async markLogin(studentId: number, groupId: number, date: string, loggedIn: boolean): Promise<void> {
     const k = this.key(studentId, groupId, date);
     const existing = this.rows.get(k);
 
@@ -26,6 +23,7 @@ export class ActivityRepository {
       this.rows.set(k, { studentId, groupId, date, commitCount: 0, loggedIn });
     }
   }
+
   async findByGroup(groupId: number, from: string, to: string): Promise<DailyActivity[]> {
     return [...this.rows.values()]
       .filter((r) => r.groupId === groupId && r.date >= from && r.date <= to)

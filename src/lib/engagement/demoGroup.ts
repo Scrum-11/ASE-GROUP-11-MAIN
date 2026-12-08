@@ -14,12 +14,12 @@ export type DemoGroup = {
 
 export const demoGroup: DemoGroup = {
   groupId: 3,
-  name: "Group 3 – Team Orion",
+  name: "Group 11",
   repoOwner: "Scrum-11",
   repoName: "ASE-GROUP-11-MAIN",
   members: [
-    { studentId: 12, name: "Sam Patel", githubUsername: "sam-patel" },
-    { studentId: 15, name: "Amira Khan", githubUsername: "amira-khan" },
-    { studentId: 18, name: "Leo Novak", githubUsername: "leo-novak" },
+    { studentId: 12, name: "Wais Muradi", githubUsername: "wais-12" },
+    { studentId: 15, name: "Mario Ghiulea", githubUsername: "MarioGhiuleaa" },
+    { studentId: 18, name: "Mikey Dodson", githubUsername: "mikdmassive" },
   ],
 };

@@ -1,11 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import styles from "./dashboard.module.css";
 import { demoGroup } from "@/lib/engagement/demoGroup";
 import type { GroupActivity } from "@/lib/engagement/engagementService";
 
-import Link from "next/link"
+type StudentSeries = GroupActivity["students"][number];
+
+function daysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
 
 const TEST_USER = JSON.stringify({ userId: 7, role: "SUPERVISOR", groupIds: [3, 5] });
 
@@ -26,51 +33,42 @@ function nameFor(studentId: number) {
   return demoGroup.members.find((m) => m.studentId === studentId)?.name ?? `Student ${studentId}`;
 }
 
-function daysAgo(n: number) {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
-
-export default function EngagementDashboard({ groupId }: { groupId: number }) {
-  const [statistic, setStatistic] = useState("commits");
-
-
-  const [from, setFrom] = useState("2026-11-01");
-  const [to, setTo] = useState("2026-11-09");
-
-  const [thresholdFrom, setThresholdFrom] = useState("2026-11-01");
-  const [thresholdTo, setThresholdTo] = useState("2026-11-09");
-  const [gCommits, setGCommits] = useState(0);
-  const [logins, setLogins] = useState(0);
-  const [trelloCards, setTrelloCards] = useState(0);
-
-
-  const [data, setData] = useState<GroupActivity | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  function toDateInput(value: string | Date) {
+function toDateInput(value: string | Date) {
   const d = new Date(value);
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-  async function loadThreshold() {
-    try{
-      const response = await fetch(`/api/thresholds?groupId=${groupId}`);
-      if (!response.ok){return;}
-      const {threshold} = await response.json()
-      if (!threshold){return;}
-      setGCommits(threshold.GithubCommits)
-      setTrelloCards(threshold.TrelloCards)
-      setLogins(threshold.Logins)
-      setThresholdFrom(toDateInput(threshold.StartDate))
-      setThresholdTo(toDateInput(threshold.EndDate))
-    }
-    catch{
+export default function EngagementDashboard({ groupId }: { groupId: number }) {
+  const [statistic, setStatistic] = useState("commits");
+  const [from, setFrom] = useState(daysAgo(30));
+  const [to, setTo] = useState(daysAgo(0));
 
+  const [thresholdFrom, setThresholdFrom] = useState(daysAgo(30));
+  const [thresholdTo, setThresholdTo] = useState(daysAgo(0));
+  const [gCommits, setGCommits] = useState(0);
+  const [logins, setLogins] = useState(0);
+  const [trelloCards, setTrelloCards] = useState(0);
+  const [thresholdError, setThresholdError] = useState("");
+
+  const [data, setData] = useState<GroupActivity | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  async function loadThreshold() {
+    try {
+      const response = await fetch(`/api/thresholds?groupId=${groupId}`);
+      if (!response.ok) { return; }
+      const { threshold } = await response.json();
+      if (!threshold) { return; }
+      setGCommits(threshold.GithubCommits);
+      setTrelloCards(threshold.TrelloCards);
+      setLogins(threshold.Logins);
+      setThresholdFrom(toDateInput(threshold.StartDate));
+      setThresholdTo(toDateInput(threshold.EndDate));
+    } catch {
+      // a missing threshold is not an error for the activity view
     }
   }
 
@@ -106,29 +104,40 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
     }
     load();
   }
+
   async function thresholdApply(e: React.FormEvent) {
     e.preventDefault();
+    setThresholdError("");
     if (thresholdFrom > thresholdTo) {
-      setError("Start date must be before end date.");
+      setThresholdError("Rule start date must be before the end date.");
       return;
     }
     try {
-
       const response = await fetch("/api/thresholds", {
-        method: "PUT", headers: { "Content-Type": "application/json" },
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groupId, githubCommits: gCommits, TrelloCards: trelloCards, logins: logins, startDate: thresholdFrom, endDate: thresholdTo })
-      })
-      const data = await response.json()
-      if (!response.ok) { throw new Error(data.error || "Threshold setting failed") }
+      });
+      const data = await response.json();
+      if (!response.ok) { throw new Error(data.error || "Threshold setting failed"); }
       load();
-    }
-    catch (error) {
-      setError(error instanceof Error ? error.message : "Threshold  data error.")
+    } catch (error) {
+      setThresholdError(error instanceof Error ? error.message : "Threshold data error.");
     }
   }
 
   const statLabel = statistic === "commits" ? "Commits" : "Days logged in";
-  const dates = data?.students[0]?.days.map((d) => d.date) ?? [];
+
+  // Every date any student was active on, so each series is plotted against
+  // the same axis. Plotting by position would put one student's value on
+  // another student's date.
+  const dates = Array.from(
+    new Set(data?.students.flatMap((s) => s.days.map((d) => d.date)) ?? []),
+  ).sort();
+
+  const valueOn = (s: StudentSeries, date: string) =>
+    s.days.find((d) => d.date === date)?.value ?? 0;
+
   const maxValue = Math.max(1, ...(data?.students.flatMap((s) => s.days.map((d) => d.value)) ?? [1]));
 
   const chartW = 1000;
@@ -142,8 +151,7 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
     <main className={styles.page}>
       <p className={styles.crumb}>My groups › {demoGroup.name}</p>
       <h1>{demoGroup.name}: engagement dashboard</h1>
-      <p className={styles.updated}>Last updated: 10
-        Nov 2026, 02:00 (data is collected once a day)</p>
+      <p className={styles.updated}>Activity data is collected from GitHub once a day.</p>
 
       <div className="d-flex flex-column flex-md-row">
 
@@ -173,53 +181,53 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
             </p>
           )}
         </form>
-        <section className={`${styles.card} mx-1 align-items-center  justify-content-around text-center`}>
+
+        <section className={`${styles.card} mx-1 align-items-center justify-content-around text-center`}>
           <h6 className="mb-3">Individual engagement reports</h6>
           <Link href={`/groups/${groupId}/reports`} className={styles.apply}>View Reports</Link>
         </section>
       </div>
+
       <div className={styles.threshold}>
-        <h6 >Engagement Rules</h6>
+        <h6>Engagement Rules</h6>
         <form className="d-flex flex-wrap justify-content-around" onSubmit={thresholdApply}>
           <div className={styles.field}>
             <label htmlFor="gCommits">Github Commits</label>
-            <input id="gCommits" type="number" min="0" max="9999" step="1" className={styles.control} value={gCommits} onChange={(e) => setGCommits(Number(e.target.value))}>
-            </input>
+            <input id="gCommits" type="number" min="0" max="9999" step="1" className={styles.control} value={gCommits} onChange={(e) => setGCommits(Number(e.target.value))} />
           </div>
 
           <div className={styles.field}>
             <label htmlFor="trelloCards">Trello Cards</label>
-            <input id="trelloCards" type="number" min="0" max="9999" step="1" className={styles.control} value={trelloCards} onChange={(e) => setTrelloCards(Number(e.target.value))}>
-            </input>
+            <input id="trelloCards" type="number" min="0" max="9999" step="1" className={styles.control} value={trelloCards} onChange={(e) => setTrelloCards(Number(e.target.value))} />
           </div>
 
           <div className={styles.field}>
             <label htmlFor="logins">Logins</label>
-            <input id="logins" type="number" min="0" max="9999" step="1" className={styles.control} value={logins} onChange={(e) => setLogins(Number(e.target.value))}>
-            </input>
+            <input id="logins" type="number" min="0" max="9999" step="1" className={styles.control} value={logins} onChange={(e) => setLogins(Number(e.target.value))} />
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="thresholdFrom">From</label>
-            <input id="thresholdFrom" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+            <label htmlFor="thresholdFrom">Rule period from</label>
+            <input id="thresholdFrom" type="date" className={`${styles.control} ${thresholdError && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
               value={thresholdFrom} onChange={(e) => setThresholdFrom(e.target.value)} />
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="thresholdTo">To</label>
-            <input id="thresholdTo" type="date" className={`${styles.control} ${error && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
+            <label htmlFor="thresholdTo">Rule period to</label>
+            <input id="thresholdTo" type="date" className={`${styles.control} ${thresholdError && thresholdFrom > thresholdTo ? styles.errorField : ""}`}
               value={thresholdTo} onChange={(e) => setThresholdTo(e.target.value)} />
           </div>
 
           <button type="submit" id="applythreshold" className={styles.apply}>Apply</button>
 
-          {error && (
+          {thresholdError && (
             <p className={styles.error} role="alert" style={{ flexBasis: "100%", margin: "4px 0 0" }}>
-              ⚠ {error}
+              ⚠ {thresholdError}
             </p>
           )}
         </form>
       </div>
+
       {loading && <p>Loading activity…</p>}
 
       {!loading && data && data.students.length === 0 && (
@@ -261,9 +269,9 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
               {data.students.map((s, si) => (
                 <g key={s.studentId}>
                   <polyline fill="none" stroke={COLOURS[si % 4]} strokeWidth="2.5" strokeDasharray={DASHES[si % 4]}
-                    points={s.days.map((d, i) => `${x(i)},${y(d.value)}`).join(" ")} />
-                  {s.days.map((d, i) => (
-                    <Marker key={d.date} shape={SHAPES[si % 4]} colour={COLOURS[si % 4]} cx={x(i)} cy={y(d.value)} />
+                    points={dates.map((d, i) => `${x(i)},${y(valueOn(s, d))}`).join(" ")} />
+                  {dates.map((d, i) => (
+                    <Marker key={d} shape={SHAPES[si % 4]} colour={COLOURS[si % 4]} cx={x(i)} cy={y(valueOn(s, d))} />
                   ))}
                 </g>
               ))}
@@ -300,8 +308,6 @@ export default function EngagementDashboard({ groupId }: { groupId: number }) {
               </tbody>
             </table>
           </section>
-
-
         </>
       )}
     </main>

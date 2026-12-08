@@ -1,4 +1,4 @@
-import { ActivityRepository } from "./activityRepository";
+import { ActivityStore } from "./activityStore";
 
 export type Statistic = "commits" | "logins";
 
@@ -22,7 +22,7 @@ export type GroupActivity = {
 };
 
 export class EngagementService {
-  constructor(private repository: ActivityRepository) {}
+  constructor(private repository: ActivityStore) {}
 
   async getGroupActivity(
     groupId: number,

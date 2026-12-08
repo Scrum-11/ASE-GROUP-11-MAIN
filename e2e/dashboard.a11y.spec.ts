@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 async function openDashboard(page: import("@playwright/test").Page) {
   await page.goto("/groups/3/dashboard");
-  // wait until the data has loaded, which means React is ready to respond
+  
   await expect(page.getByRole("heading", { name: "Summary for this period" })).toBeVisible();
 }
 
@@ -46,8 +46,8 @@ test.describe("Dashboard accessibility (NFR-S6-01, US-S6-03)", () => {
   test("shows a text error, not colour alone, for an invalid period (AC-S6-03.2)", async ({ page }) => {
     await openDashboard(page);
 
-    await page.getByLabel("From", { exact: true }).fill("2026-11-09");
-    await page.getByLabel("To", { exact: true }).fill("2026-11-01");
+    await page.locator("#from").fill("2026-12-07");
+    await page.locator("#to").fill("2026-11-17");
     await page.locator("#apply").click();
 
     await expect(page.getByText("Start date must be before end date")).toBeVisible();
