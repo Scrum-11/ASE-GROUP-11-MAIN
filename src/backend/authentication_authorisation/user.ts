@@ -68,6 +68,7 @@ interface LoginUser extends RowDataPacket {
     Email: string;
     PasswordHash: string;
     RoleID: number;
+    TwoFactorEnabled: boolean;
 }
 
 export async function loginUser(email: string, password: string) {
@@ -99,6 +100,7 @@ export async function loginUser(email: string, password: string) {
         firstName: user.FirstName,
         lastName: user.LastName,
         email: user.Email,
-        roleID: user.RoleID
+        roleID: user.RoleID,
+        twoFactorEnabled: Boolean(user.TwoFactorEnabled)
     };
 }

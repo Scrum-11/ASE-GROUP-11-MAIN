@@ -21,6 +21,6 @@ export async function GET() {
     return NextResponse.json({
         success: true,
         FirstName: user.FirstName,
-        LastName: user.LastName,
+        LastName: user.LastName
     });
 }
