@@ -9,6 +9,7 @@ interface NotificationData {
   NotificationID: number;
   RecieverID: number;
   ReportID: string | null;
+  GroupID: number | null;
   Title: string;
   Content: string;
   Status: string;
@@ -47,7 +48,7 @@ export default function Notifications() {
   function displayNotificationTypeList(list: NotificationData[]) {
     return list.map(notification => 
       (
-        <Notification key = {notification.NotificationID}NotificationId={notification.NotificationID} ReportID={notification.ReportID} Title={notification.Title} Content={notification.Content} Status={notification.Status} GeneratedDateString={notification.GeneratedDate} onStatusChange={getNotifications}/>)
+        <Notification key = {notification.NotificationID}NotificationId={notification.NotificationID} ReportID={notification.ReportID} GroupID = {notification.GroupID}Title={notification.Title} Content={notification.Content} Status={notification.Status} GeneratedDateString={notification.GeneratedDate} onStatusChange={getNotifications}/>)
     
     )
   }

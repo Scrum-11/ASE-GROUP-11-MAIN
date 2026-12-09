@@ -2,11 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import './notification.modules.css';
+import { useRouter } from 'next/navigation';
 
 
-export default function Notification({ NotificationId, ReportID, Title, Content, Status, GeneratedDateString,onStatusChange }: Readonly<{
+
+export default function Notification({ NotificationId, ReportID,GroupID, Title, Content, Status, GeneratedDateString,onStatusChange }: Readonly<{
     NotificationId: number,
     ReportID: string | null,
+    GroupID: number | null,
     Title: string | null,
     Content: string | null,
     Status: string | null,
@@ -43,7 +46,11 @@ export default function Notification({ NotificationId, ReportID, Title, Content,
             window.removeEventListener('resize', checkSize);
         };
     }, []);
-
+    const router = useRouter();
+    function viewReport(){
+        if (GroupID===null){return;}
+        router.push(`/groups/${GroupID}/reports`)
+    }
     return (
         <div className="notification text-center rounded  m-1">
             <button className='expandNotification' onClick={() => ToggleOpen(!isOpen)}>...</button>
@@ -58,8 +65,8 @@ export default function Notification({ NotificationId, ReportID, Title, Content,
             <h4>{Title}</h4>
             <p className='content'>{Content}</p>
 
-            {ReportID != null && <button className='viewbutton'>View Report</button>}
-            <h5 className='date'>{GeneratedDateString}</h5>
+            {ReportID != null && <button className='viewbutton' onClick={viewReport}>View Report</button>}
+            <h5 className='date'>{GeneratedDateString.slice(0,10)}</h5>
         </div>
     )
 }

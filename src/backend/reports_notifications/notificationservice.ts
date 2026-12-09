@@ -6,6 +6,7 @@ interface NotificationRow extends RowDataPacket{
     NotificationID :number;
     RecieverID :number;
     ReportID :string|null;
+    GroupID :string|null;
     Title :string;
     Content :string;
     Status :string;
@@ -17,7 +18,9 @@ export async function getUsersNotifications(userId:number):Promise<NotificationR
     //TODO VERIFY USER
 
     const [rows] = await pool.execute<NotificationRow[]> (
-        `SELECT * FROM notification WHERE RecieverID = ? ORDER BY GeneratedDate DESC`,
+        `SELECT n.*, r.GroupID FROM notification n 
+        LEFT JOIN report r ON n.ReportID =r.ReportID
+         WHERE n.RecieverID = ? ORDER BY n.GeneratedDate DESC`,
         [userId]
     )
     return rows;
