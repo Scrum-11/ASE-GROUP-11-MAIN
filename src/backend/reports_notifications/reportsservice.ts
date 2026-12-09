@@ -2,16 +2,19 @@ import pool from "../database";
 
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 
-import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getEngagementRecords} from "./stubs";
+import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getGroupIDsSupervisedBy} from "@/backend/team_project_management/groupRepository";
+
+import{getEngagementRecords} from "./stubs"
 
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 import { randomBytes } from "crypto";
+import { promises } from "dns";
 
 
 export async function verifySupervisorAccess(supervisorId:number,groupId:number):Promise<boolean>
 {
-    const groupSupervisorId = await getGroupSupervisorIDFromGroupID(groupId)
-    return groupSupervisorId ===supervisorId;
+    
+    return (await getGroupIDsSupervisedBy(supervisorId)).includes(groupId);
 }
 interface reportRow extends RowDataPacket{
     ReportID:string;
@@ -23,6 +26,8 @@ interface reportRow extends RowDataPacket{
     GeneratedDate:string;
     DateStart:string;
     DateEnd:string;
+    GroupID:number;
+
 }
 
 export async function generateReport(supervisorId:number,studentId:number,groupId:number,startDateString:string,endDateString:string)
@@ -56,11 +61,11 @@ export async function generateReport(supervisorId:number,studentId:number,groupI
 
     //TODO SAVE
     await pool.execute(
-        `INSERT INTO report(ReportID,SupervisorID,StudentID,GithubCommits,LogIns,TrelloActivity,GeneratedDate,DateStart,DateEnd)
-        VALUES (?,?,?,?,?,?,?,?,?)`,
-        [generateReportId,supervisorId,studentId,GITHUB_COMMIT,LOGIN,TRELLO_CARD,date,startDateString,endDateString]
+        `INSERT INTO report(ReportID,SupervisorID,StudentID,GithubCommits,LogIns,TrelloActivity,GeneratedDate,DateStart,DateEnd,GroupId)
+        VALUES (?,?,?,?,?,?,?,?,?,?)`,
+        [generateReportId,supervisorId,studentId,GITHUB_COMMIT,LOGIN,TRELLO_CARD,date,startDateString,endDateString,groupId]
     )
-    return {reportId:generateReportId,supervisorId,studentId,githubCommits:GITHUB_COMMIT,logins:LOGIN,trelloActivity:TRELLO_CARD,date,startDateString,endDateString}
+    return {reportId:generateReportId,supervisorId,studentId,githubCommits:GITHUB_COMMIT,logins:LOGIN,trelloActivity:TRELLO_CARD,date,startDateString,endDateString,groupId}
 }
 export async function getLatestGroupReports(supervisorId:number,groupId:number) {
      //check valid access
@@ -82,3 +87,4 @@ export async function getLatestGroupReports(supervisorId:number,groupId:number) 
     )
     return reports;
 }
+
