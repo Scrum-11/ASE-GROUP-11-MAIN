@@ -1,89 +1,73 @@
 "use client"
-import {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 import "./sidebar.modules.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutBotton";
 
+const links = [
+    { href: "/", label: "Home", permission: "View Dashboard" },
+    { href: "/notifications", label: "Notifications", permission: "View Reports" },
+    { href: "/projects", label: "Projects", permission: "View Engagement" },
+    { href: "/my-group", label: "My Group", permission: "View Own Group" },
+    { href: "/users", label: "Manage Teams", permission: "Manage Teams" },
+    { href: "/admin", label: "Admin Panel", permission: "Manage Users" },
+];
 
-export default function Sidebar()
-{
-    const [isOpen,ToggleOpen] = useState(false);
-    const [studentName, setStudentName] = useState("placeholder");
+export default function Sidebar() {
+    const [isOpen, ToggleOpen] = useState(false);
+    const [studentName, setStudentName] = useState("");
     const [permissions, SetPermissions] = useState<string[]>([]);
 
     const pathname = usePathname();
     const hidesidebar = ["/authentication/login", "/authentication/register"].includes(pathname);
 
-    const links = [
-        { href: "/", label: "Home" },
-        { href: "/notifications", label: "Notifications" },
-        { href: "/projects", label: "Projects" },
-        { href: "/my-group", label: "My Group" },
-    ];
-
     useEffect(() => {
         async function GetStudentName() {
-            const response = await fetch("/api/auth/me");
-            if (response.ok) {
-                const data = await response.json();
-                setStudentName(`${data.FirstName} ${data.LastName}`);
-                SetPermissions(data.permissions || []);
+            try {
+                const response = await fetch("/api/auth/me");
+                if (response.ok) {
+                    const data = await response.json();
+                    const first = data.firstName ?? data.FirstName ?? "";
+                    const last = data.lastName ?? data.LastName ?? "";
+                    setStudentName(`${first} ${last}`.trim());
+                    SetPermissions(data.permissions || []);
+                }
+            } catch (err) {
+                console.error("auth/me error:", err);
             }
         }
         GetStudentName();
-    }, []);
+    }, [pathname]);
+
+    const visibleLinks = links.filter((item) => permissions.includes(item.permission));
 
     return (
         <>
-        {!hidesidebar && 
+        {!hidesidebar &&
             <>
-                <button className={`menuButton ${IsOpen ? "open" : ""}`} onClick={() => ToggleOpen(!IsOpen)}>{IsOpen ? "X" : "☰"}</button>
-                <aside className={`sidebar ${IsOpen ? "open" : ""}`}>
+                <button
+                    className={`menuButton ${isOpen ? "open" : ""}`}
+                    onClick={() => ToggleOpen(!isOpen)}
+                >
+                    {isOpen ? "X" : "☰"}
+                </button>
+
+                <aside className={`sidebar ${isOpen ? "open" : ""}`}>
                     <div className="sidebarHeader">
                         <img className="logo" alt="the engagetrack logo" src="/img/EngageTrackLogo.webp" />
                         <h4 className="logoTitle">EngageTrack</h4>
                     </div>
 
-            <button className={`menuButton ${isOpen?"open":""}`}
-            onClick={() => ToggleOpen(!isOpen)}>|||</button>
-            <aside className={`sidebar d-flex flex-column ${isOpen?"open":""}`}>
-                <div className="d-flex flex-row border-bottom border-1 border-dark">
-                    <img className='logo' alt = "The engagetrack logo" src = "/img/EngageTrackLogo.webp" style={{padding:"4px"}}></img>
-                    <h4 className='logoTitle'>EngageTrack</h4>
-                    
-                </div>
-                <div className="d-flex flex-row py-3">
-                    <img className='logo' alt="The icon of a profile" src="/img/profilePicture.webp" style={{padding:"4px"}}></img>
-                    <p className='logoTitle'>{studentName || "Loading..."}</p>
-                </div>
-                {permissions.includes("View Dashboard")&& (
-                    <Link href = "/">Home</Link>
-                )} 
+                    <div className="profileSection">
+                        <img className="profileImage" alt="profile image" src="/img/profilePicture.webp" />
+                        <p className="profileName">{studentName || "Loading..."}</p>
+                    </div>
 
-                {permissions.includes("View Reports")&& (
-                    <Link href = "/notifications">Notifications</Link>
-                )}
-                {permissions.includes("View Engagement")&& (
-                    <Link href = "/projects">Projects</Link>
-                )}
-                {permissions.includes("View Own Group")&& (
-                    <Link href="/my-group">My Group</Link>
-                )}
-                {permissions.includes("Manage Teams")&& (
-                    <Link href="/users">Manage Teams</Link>
-                )}
-                {permissions.includes("Manage Users")&& (
-                    <Link href="/admin">Admin Panel</Link>
-                )}
-                <div className="mt-auto py-3">
-                    <LogoutButton />
-                </div>
-            </aside>
-            </>
+                    <p className="navHeading">MENU</p>
 
                     <nav className="sidebarNav">
-                        {links.map((item) => (
+                        {visibleLinks.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -98,12 +82,9 @@ export default function Sidebar()
                     <div className="sidebarBottom">
                         <LogoutButton />
                     </div>
-
                 </aside>
-
             </>
         }
         </>
     )
-
 }
