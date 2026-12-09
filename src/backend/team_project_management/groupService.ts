@@ -20,9 +20,9 @@ import {
 import { getProjectById } from "./projectRepository";
 import { ServiceError, SessionUser } from "./projectService";
 
-const STUDENT_ROLE_ID = 1;
-const LECTURER_ROLE_ID = 2;
-const MODULE_LEADER_ROLE_ID = 3;
+export const STUDENT_ROLE_ID = 1;
+export const LECTURER_ROLE_ID = 2;
+export const MODULE_LEADER_ROLE_ID = 3;
 
 export interface StudentGroupDetails {
     GroupID: number;
