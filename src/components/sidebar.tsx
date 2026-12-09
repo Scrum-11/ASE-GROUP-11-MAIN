@@ -10,6 +10,7 @@ export default function Sidebar()
 {
     const [isOpen,ToggleOpen] = useState(false);
     const [studentName, setStudentName] = useState("placeholder");
+    const [permissions, SetPermissions] = useState<string[]>([]);
 
     const pathname = usePathname();
     const hidesidebar = ["/authentication/login","/authentication/register"].includes(pathname);
@@ -20,6 +21,7 @@ export default function Sidebar()
             if (response.ok) {
                 const data = await response.json();
                 setStudentName(`${data.FirstName} ${data.LastName}`);
+                SetPermissions(data.permissions || []);
             }
         }
         getStudentName();
@@ -42,10 +44,25 @@ export default function Sidebar()
                     <img className='logo' alt="The icon of a profile" src="/img/profilePicture.webp" style={{padding:"4px"}}></img>
                     <p className='logoTitle'>{studentName || "Loading..."}</p>
                 </div>
-                <Link href = "/">Home</Link>
-                <Link href = "/notifications">Notifications</Link>
-                <Link href="/projects">Projects</Link>
-                <Link href="/my-group">My Group</Link>
+                {permissions.includes("View Dashboard")&& (
+                    <Link href = "/">Home</Link>
+                )} 
+
+                {permissions.includes("View Reports")&& (
+                    <Link href = "/notifications">Notifications</Link>
+                )}
+                {permissions.includes("View Engagement")&& (
+                    <Link href = "/projects">Projects</Link>
+                )}
+                {permissions.includes("View Own Group")&& (
+                    <Link href="/my-group">My Group</Link>
+                )}
+                {permissions.includes("Manage Teams")&& (
+                    <Link href="/users">Manage Teams</Link>
+                )}
+                {permissions.includes("Manage Users")&& (
+                    <Link href="/admin">Admin Panel</Link>
+                )}
                 <div className="mt-auto py-3">
                     <LogoutButton />
                 </div>
