@@ -3,15 +3,16 @@
 import { useState, useEffect } from "react";
 import './notifications.modules.css';
 import Notification from "@/components/notification";
+import { title } from "process";
 
-interface NotificationData{
-    NotificationID :number;
-    RecieverID :number;
-    ReportID :string|null;
-    Title :string;
-    Content :string;
-    Status :string;
-    GeneratedDate :string;
+interface NotificationData {
+  NotificationID: number;
+  RecieverID: number;
+  ReportID: string | null;
+  Title: string;
+  Content: string;
+  Status: string;
+  GeneratedDate: string;
 }
 export default function Notifications() {
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
@@ -21,21 +22,21 @@ export default function Notifications() {
     try {
       const response = await fetch("/api/notifications");
       const data = await response.json();
-      
+
       if (!response.ok) {
         throw new Error(data.error || "Failed to get notifications")
       }
-        setNotifications(data.notifications)
+      setNotifications(data.notifications)
 
     }
     catch (error) {
       setError(error instanceof Error ? error.message : "Failed to fetch notifications")
     }
-    finally{
+    finally {
       setLoading(false);
     }
   }
-  
+
   useEffect(() => {
     getNotifications()
   }, []);
@@ -50,12 +51,17 @@ export default function Notifications() {
 
         {error && <p>{error}</p>}
 
-        {!loading &&!error &notifications.length===0 &&(
+        {!loading && !error && notifications.length === 0 && (
           <p>No notifications found.</p>
         )}
-        
-        <Notification NotificationId="NT1" SupervisorId="SV1" ReportID="RP1" Title="Engagement Report" Content={"Barry Scott, a student from Group 1 in the \"Systems Programming\" project has been flagged for concern regarding their engagement. A relevant report is attached for review"}
-          Status="" GeneratedDate={new Date(2023, 3, 1, 12, 11, 11)} />
+
+        {notifications.map(notification => {
+          return (
+        <Notification NotificationId={notification.NotificationID}ReportID={notification.ReportID} Title={notification.Title} Content={notification.Content}
+              Status={notification.Status} GeneratedDateString={notification.GeneratedDate} />)
+        }
+        )}
+
       </div>
     </main>
   );

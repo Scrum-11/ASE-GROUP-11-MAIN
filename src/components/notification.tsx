@@ -4,14 +4,13 @@ import { useState, useEffect } from 'react';
 import './notification.modules.css';
 import { title } from 'process';
 
-export default function Notification({NotificationId,SupervisorId,ReportID,Title,Content,Status,GeneratedDate }: Readonly<{ 
-    NotificationId:string|null,
-    SupervisorId:string|null,
+export default function Notification({NotificationId,ReportID,Title,Content,Status,GeneratedDate }: Readonly<{ 
+    NotificationId:number,
     ReportID:string|null,
     Title:string|null,
     Content:string|null,
     Status:string|null,
-    GeneratedDate :Date|null
+    GeneratedDateString :string
 }>) {
 
     const [isMobile, setIsMobile] = useState(false);
@@ -42,7 +41,7 @@ export default function Notification({NotificationId,SupervisorId,ReportID,Title
         <p className='content'>{Content}</p>
         
         {ReportID!=null&& <button className='viewbutton'>View Report</button>}
-        <h5 className='date'>{GeneratedDate?.toLocaleDateString()}</h5>
+        <h5 className='date'>{GeneratedDate}</h5>
     </div>
     )
 }
