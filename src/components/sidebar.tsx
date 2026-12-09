@@ -5,9 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutBotton";
 
-export default function Sidebar() {
-    const [IsOpen, ToggleOpen] = useState(false);
-    const [studentName, setStudentName] = useState("");
+
+export default function Sidebar()
+{
+    const [isOpen,ToggleOpen] = useState(false);
+    const [studentName, setStudentName] = useState("placeholder");
+    const [permissions, SetPermissions] = useState<string[]>([]);
+
     const pathname = usePathname();
     const hidesidebar = ["/authentication/login", "/authentication/register"].includes(pathname);
 
@@ -24,6 +28,7 @@ export default function Sidebar() {
             if (response.ok) {
                 const data = await response.json();
                 setStudentName(`${data.FirstName} ${data.LastName}`);
+                SetPermissions(data.permissions || []);
             }
         }
         GetStudentName();
@@ -40,12 +45,42 @@ export default function Sidebar() {
                         <h4 className="logoTitle">EngageTrack</h4>
                     </div>
 
-                    <div className="profileSection">
-                        <img className="profileImage" alt="profile image" src="/img/profilePicture.webp" />
-                        <p className="profileName">{studentName || "Loading..."}</p>
-                    </div>
+            <button className={`menuButton ${isOpen?"open":""}`}
+            onClick={() => ToggleOpen(!isOpen)}>|||</button>
+            <aside className={`sidebar d-flex flex-column ${isOpen?"open":""}`}>
+                <div className="d-flex flex-row border-bottom border-1 border-dark">
+                    <img className='logo' alt = "The engagetrack logo" src = "/img/EngageTrackLogo.webp" style={{padding:"4px"}}></img>
+                    <h4 className='logoTitle'>EngageTrack</h4>
+                    
+                </div>
+                <div className="d-flex flex-row py-3">
+                    <img className='logo' alt="The icon of a profile" src="/img/profilePicture.webp" style={{padding:"4px"}}></img>
+                    <p className='logoTitle'>{studentName || "Loading..."}</p>
+                </div>
+                {permissions.includes("View Dashboard")&& (
+                    <Link href = "/">Home</Link>
+                )} 
 
-                    <p className="navHeading">MENU</p>
+                {permissions.includes("View Reports")&& (
+                    <Link href = "/notifications">Notifications</Link>
+                )}
+                {permissions.includes("View Engagement")&& (
+                    <Link href = "/projects">Projects</Link>
+                )}
+                {permissions.includes("View Own Group")&& (
+                    <Link href="/my-group">My Group</Link>
+                )}
+                {permissions.includes("Manage Teams")&& (
+                    <Link href="/users">Manage Teams</Link>
+                )}
+                {permissions.includes("Manage Users")&& (
+                    <Link href="/admin">Admin Panel</Link>
+                )}
+                <div className="mt-auto py-3">
+                    <LogoutButton />
+                </div>
+            </aside>
+            </>
 
                     <nav className="sidebarNav">
                         {links.map((item) => (
