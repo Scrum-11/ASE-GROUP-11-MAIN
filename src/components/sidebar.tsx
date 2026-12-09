@@ -10,6 +10,8 @@ export default function Sidebar()
 {
     const [isOpen,ToggleOpen] = useState(false);
     const [studentName, setStudentName] = useState("placeholder");
+    const [canManageProjects, setCanManageProjects] = useState<boolean>(false);
+    const [canViewMyGroup, setCanViewMyGroup] = useState<boolean>(false);
 
     const pathname = usePathname();
     const hidesidebar = ["/authentication/login","/authentication/register"].includes(pathname);
@@ -23,6 +25,25 @@ export default function Sidebar()
             }
         }
         getStudentName();
+    }, []);
+
+    useEffect(() => {
+        async function loadNavigationPermissions() {
+            try {
+                const response = await fetch("/api/navigation");
+                if (!response.ok) {
+                    return;
+                }
+                const data = await response.json();
+                setCanManageProjects(Boolean(data.canManageProjects));
+                setCanViewMyGroup(Boolean(data.canViewMyGroup));
+            } catch {
+                setCanManageProjects(false);
+                setCanViewMyGroup(false);
+            }
+        }
+
+        loadNavigationPermissions();
     }, []);
 
     return(
@@ -44,8 +65,8 @@ export default function Sidebar()
                 </div>
                 <Link href = "/">Home</Link>
                 <Link href = "/notifications">Notifications</Link>
-                <Link href="/projects">Projects</Link>
-                <Link href="/my-group">My Group</Link>
+                {canManageProjects && <Link href="/projects">Projects</Link>}
+                {canViewMyGroup && <Link href="/my-group">My Group</Link>}
                 <div className="mt-auto py-3">
                     <LogoutButton />
                 </div>
