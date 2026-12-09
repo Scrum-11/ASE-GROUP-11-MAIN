@@ -153,5 +153,9 @@
 
     .logoTitle {
         font-size: 28px;
+    .logoTitle
+    {
+        margin-top: -2px;
+        font-size: 40px;
     }
 }
