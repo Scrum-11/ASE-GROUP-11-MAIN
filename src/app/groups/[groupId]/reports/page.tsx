@@ -4,10 +4,10 @@ import ReportCard from "@/components/reportcard";
 import './reports.modules.css';
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams,useParams } from "next/navigation";
-import { json } from "stream/consumers";
-import { report } from "process";
+
 import Link from "next/link";
 import { convertToTypeScriptDate } from "@/utility/datetimeconverter"
+
 
 interface reportRow {
     ReportID: string;
@@ -55,9 +55,29 @@ function ReportsContent() {
             setLoading(false);
         }
     }
+
+     async function fetchStudents() {
+        try {
+            
+            const response = await fetch(`/api/groups/${groupid}/members`);
+            const data  = await response.json()
+            if (!response.ok) { throw new Error(data.error || "Group member fetching failed"); }
+            setStudents(data.map((member:any)=>({
+                id:member.UserId, name:`${member.FirstName} ${member.LastName}`
+            })))
+
+        }
+        catch (error) {
+            console.error(error);
+            setError(error instanceof Error ? error.message : "Unable to load group members")
+        }
+        finally {
+            setLoading(false);
+        }
+    }
     useEffect(() => {
 
-        if (groupid > 0) { fetchReports(); }
+        if (groupid > 0) { fetchReports(); fetchStudents();}
         else { setError("Invald group ID") }
         
     }, [groupid])
