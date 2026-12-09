@@ -39,3 +39,14 @@ export async function createNotification(userId:number,ReportId: string|null,tit
     )
     return rows[0];
 }
+
+type Status = "PINNED"|"READ"|"UNREAD"
+export async function updateNotiStatus(userId:number,notificationId:null,status:string):Promise<boolean> {
+    if (!Number.isInteger(userId)){throw new Error("Invalid User ID")}
+    if (!Number.isInteger(notificationId)){throw new Error("Invalid notification ID")}
+
+    const [result] = await pool.execute<ResultSetHeader>(
+        `UPDATE notification SET Status = ? WHERE NotificationID =? AND RecieverID =?`
+    ,[status,notificationId,userId])
+    return result.affectedRows>0;
+}

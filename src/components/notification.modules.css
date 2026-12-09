@@ -1,5 +1,5 @@
 .notification{
-    width: 100%;
+    width: 95%;
     background-color: #DEE2E6;
 
     border : 1px solid #1100FF;
@@ -18,13 +18,13 @@
     background-color: #0066ff;
     border-radius: 8px;
     color: aliceblue;
-    height: 55px;
-    width: 90px;
+    height: 40px;
+    width: 120px;
     transition: width  0.25s ease-in-out;
     font-size: 14px;
 }
 .viewbutton:hover{
-    width: 100px;
+    width: 130px;
     transition: width  0.25s ease-in-out;
     background-color: #0f4ba5;
 }
@@ -60,7 +60,7 @@
 
 }
 .options.closed{
-    top: -100%;  
+    top: -200%;  
     pointer-events: none;  
 }
 
@@ -71,12 +71,12 @@
 .options button{
     font-size: 18px;
     background-color: #DEE2E6;
-    height: 45px;
+    height: 40px;
     width: 130px;
     border: none;
 }
 .options button:hover{
-    height: 50px;
+    height: 45px;
     transition: height  0.25s ease-in-out;
     background-color: #9eabb8;
 }

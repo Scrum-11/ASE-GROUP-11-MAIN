@@ -2,7 +2,9 @@ import pool from "../database";
 
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 
-import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getEngagementRecords} from "./stubs";
+import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID} from "@/backend/team_project_management/groupRepository";
+
+import{getEngagementRecords} from "./stubs"
 
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 import { randomBytes } from "crypto";

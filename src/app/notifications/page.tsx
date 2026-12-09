@@ -14,10 +14,13 @@ interface NotificationData {
   Status: string;
   GeneratedDate: string;
 }
+type NotificationStatus ="PINNED"|"READ"|"UNREAD"
+
 export default function Notifications() {
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [showArchived,setShowArchived] = useState(false)
   async function getNotifications() {
     try {
       const response = await fetch("/api/notifications");
@@ -40,6 +43,17 @@ export default function Notifications() {
   useEffect(() => {
     getNotifications()
   }, []);
+
+  function displayNotificationTypeList(list: NotificationData[]) {
+    return list.map(notification => 
+      (
+        <Notification key = {notification.NotificationID}NotificationId={notification.NotificationID} ReportID={notification.ReportID} Title={notification.Title} Content={notification.Content} Status={notification.Status} GeneratedDateString={notification.GeneratedDate} onStatusChange={getNotifications}/>)
+    
+    )
+  }
+  const pinnedNotis = notifications.filter(noti=>noti.Status =="PINNED")
+  const unreadNotis = notifications.filter(noti=>noti.Status =="UNREAD")
+  const readNotis = notifications.filter(noti=>noti.Status =="READ")
   return (
     <main className="py-3 w-100">
       <div className="Title">
@@ -54,13 +68,41 @@ export default function Notifications() {
         {!loading && !error && notifications.length === 0 && (
           <p>No notifications found.</p>
         )}
+        {!loading && !error && notifications.length > 0 && (
+          <>
+          {pinnedNotis.length>0&&(
+              <>
+              <h3>Pinned</h3>
+              {displayNotificationTypeList(pinnedNotis)}
+              </>
+            
+          )}
+          {unreadNotis.length>0&&(
+              <>
+            
+              {pinnedNotis.length>0&&(<h3>Inbox</h3>)}
+              {displayNotificationTypeList(unreadNotis)}
+              </>
+         
+          )}
+          {unreadNotis.length===0&&pinnedNotis.length===0&&(<p>No new notifications found.</p>)}
+          {readNotis.length>0&&(
+            //archive
+            <>
+            <button className="viewbutton" onClick={()=>setShowArchived(!showArchived)}>{showArchived?"Hide":"Show"} Archive</button>
+            
+            {showArchived&&(
+              displayNotificationTypeList(readNotis)
+            )}
+           
+            </>
+            
+          )}
 
-        {notifications.map(notification => {
-          return (
-        <Notification NotificationId={notification.NotificationID}ReportID={notification.ReportID} Title={notification.Title} Content={notification.Content}
-              Status={notification.Status} GeneratedDateString={notification.GeneratedDate} />)
-        }
+          </>
         )}
+
+
 
       </div>
     </main>
