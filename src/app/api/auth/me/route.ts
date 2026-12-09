@@ -30,6 +30,7 @@ export async function GET() {
 
     return NextResponse.json({
         success: true,
+        ID:user.UserID,
         FirstName: user.FirstName,
         LastName: user.LastName,
         permissions: permissions.map(p => p.PermissionName)

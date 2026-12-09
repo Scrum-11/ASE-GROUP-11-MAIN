@@ -11,8 +11,10 @@
     display: flex;
     border:2px solid #08306B;
     flex-wrap: wrap;
+    flex-direction: column;
     justify-content: center;
     background-color: #f5f9ff;
+    align-items: center;
 }
 
 

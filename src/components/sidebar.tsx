@@ -1,7 +1,7 @@
 "use client"
-import { useState, useEffect } from 'react';
-import './sidebar.modules.css';
-import Link from 'next/link';
+import {useState, useEffect} from "react";
+import "./sidebar.modules.css";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutBotton";
 
@@ -13,10 +13,17 @@ export default function Sidebar()
     const [permissions, SetPermissions] = useState<string[]>([]);
 
     const pathname = usePathname();
-    const hidesidebar = ["/authentication/login","/authentication/register"].includes(pathname);
+    const hidesidebar = ["/authentication/login", "/authentication/register"].includes(pathname);
+
+    const links = [
+        { href: "/", label: "Home" },
+        { href: "/notifications", label: "Notifications" },
+        { href: "/projects", label: "Projects" },
+        { href: "/my-group", label: "My Group" },
+    ];
 
     useEffect(() => {
-        async function getStudentName() {
+        async function GetStudentName() {
             const response = await fetch("/api/auth/me");
             if (response.ok) {
                 const data = await response.json();
@@ -24,13 +31,19 @@ export default function Sidebar()
                 SetPermissions(data.permissions || []);
             }
         }
-        getStudentName();
+        GetStudentName();
     }, []);
 
-    return(
+    return (
         <>
-        {!hidesidebar&&
+        {!hidesidebar && 
             <>
+                <button className={`menuButton ${IsOpen ? "open" : ""}`} onClick={() => ToggleOpen(!IsOpen)}>{IsOpen ? "X" : "☰"}</button>
+                <aside className={`sidebar ${IsOpen ? "open" : ""}`}>
+                    <div className="sidebarHeader">
+                        <img className="logo" alt="the engagetrack logo" src="/img/EngageTrackLogo.webp" />
+                        <h4 className="logoTitle">EngageTrack</h4>
+                    </div>
 
             <button className={`menuButton ${isOpen?"open":""}`}
             onClick={() => ToggleOpen(!isOpen)}>|||</button>
@@ -69,7 +82,28 @@ export default function Sidebar()
             </aside>
             </>
 
+                    <nav className="sidebarNav">
+                        {links.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={pathname === item.href ? "active" : ""}
+                                onClick={() => ToggleOpen(false)}
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </nav>
+
+                    <div className="sidebarBottom">
+                        <LogoutButton />
+                    </div>
+
+                </aside>
+
+            </>
         }
         </>
     )
+
 }

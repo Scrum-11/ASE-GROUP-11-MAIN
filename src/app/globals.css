@@ -1,4 +1,9 @@
-
+body {
+    background: linear-gradient(135deg, #0b1730 0%, #081125 50%, #050b1a 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #e6ecf8;
+}
 * {
   box-sizing: border-box;
 }
