@@ -354,12 +354,12 @@ function GroupManagementContent() {
                         return (
                             <article key={group.GroupID} className="p-4 rounded projectCard">
                                 <div className="d-flex justify-content-between align-items-center mb-3">
-                                    <h2 className="h5 mb-0 projectCardTitle">{group.GroupName}</h2>
+                                    <h1 className="h5 mb-0 projectCardTitle"><Link className = "arrow"href = {`/groups/${group.GroupID}/dashboard`}>{group.GroupName}</Link></h1>
                                     <span className="small projectDate fw-semibold">
                                         Supervisor: {getSupervisorName(group.SupervisorID)}
                                     </span>
                                 </div>
-
+                               
                                 {cardError && (
                                     <div className="alert alert-danger py-2 mb-3" role="alert">
                                         {cardError}
@@ -398,6 +398,7 @@ function GroupManagementContent() {
                                                 </option>
                                             ))}
                                         </select>
+                                        
                                     </div>
                                     <div className="col-auto">
                                         <button
