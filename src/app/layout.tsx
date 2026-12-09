@@ -4,6 +4,7 @@ import "./globals.css";
 import { Suspense } from "react";
 import Footer from "@/components/footer";
 import Sidebar from "@/components/sidebar";
+<html lang="en" data-bs-theme="dark"></html>
 
 export const metadata: Metadata = {
   title: "Engage Track 2.0",

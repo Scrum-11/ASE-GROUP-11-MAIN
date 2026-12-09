@@ -1,11 +1,9 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkSessions } from "@/backend/authentication_authorisation/session";
-import { connection } from "next/server";
 
-
-export default async function Home() {
-    await connection();
+async function AuthenticatedHome() {
     const cookieStore = await cookies();
     const token = cookieStore.get("sessionToken")?.value;
 
@@ -20,8 +18,16 @@ export default async function Home() {
     }
 
     return (
-        <main>
-            <h1>Welcome to EngageTrack 2.0</h1>
+        <h1 className="h2 fw-bold text-white">Welcome to EngageTrack 2.0</h1>
+    );
+}
+
+export default function Home() {
+    return (
+        <main className="p-4 p-md-5">
+            <Suspense fallback={<p className="text-secondary">Loading...</p>}>
+                <AuthenticatedHome />
+            </Suspense>
         </main>
     );
 }

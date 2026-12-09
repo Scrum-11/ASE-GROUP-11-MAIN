@@ -1,91 +1,158 @@
-.sidebar{
-    text-align: center;
+.sidebar {
     width: 250px;
-    background-color: #eaefff;
     height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-    padding: 25px 15px;
-    border-right: solid 1.5px black;
-    margin-right: 10px;
+    padding: 20px 14px;
+    background-color: #0b1730;
+    border-right: 1px solid #263754;
     z-index: 1000;
 }
-.logo{
-    width: 45px;
-    height: 45px;
-}
-.logoTitle
-{
-    margin-bottom: 0px;
-    margin-top: 6px;
-    font-size: 22px;
+
+/* Header */
+.sidebarHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 18px;
+    border-bottom: 1px solid #263754;
 }
 
-.sidebar a{
+.logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.logoTitle {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Profile */
+.profileSection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 6px;
+    border-bottom: 1px solid #263754;
+}
+
+.profileImage {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #4779c7;
+}
+
+.profileName {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+/* Navigation */
+.navHeading {
+    margin: 20px 0 8px;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #7589a9;
+}
+
+.sidebarNav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 11px 14px;
+    border-radius: 8px;
     text-decoration: none;
-    color:#00071c;
-    font-size: 18px;
-    background-color: #eaefff;
-    margin-top:5px;
-    transition: font-size 0.25s ease;
+    font-size: 16px;
+    color: #b8c5dc;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
-.sidebar a:hover{
-    font-size: 20px;
-    background-color: #000f3d;
-    color: #eaefff;
-    
+
+.sidebar a:hover {
+    background-color: #192d4e;
+    color: #ffffff;
 }
-.menuButton{
+
+.sidebar a.active {
+    background-color: #2456a1;
+    color: #ffffff;
+}
+
+/* Logout pinned to bottom */
+.sidebarBottom {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid #263754;
+}
+
+.sidebarBottom button {
+    width: 100%;
+}
+
+/* Mobile button hidden on desktop */
+.menuButton {
     display: none;
 }
+
 @media (max-width: 576px) {
-    .menuButton{
+    .menuButton {
         display: block;
         position: fixed;
-        top:10px;
-        right:0px;
-        height: 50px;
-        width: 50px;
-        z-index: 1000;
-        margin: 0px;
+        top: 10px;
+        right: 10px;
+        height: 46px;
+        width: 46px;
         border: none;
-        background: #eaefff;
-
-        border-radius: 15px;
-        font-size: 20px;
-    z-index: 1001;
-
+        border-radius: 12px;
+        background: #0b1730;
+        color: #ffffff;
+        font-size: 18px;
+        z-index: 1001;
     }
-    .menuButton.open{
-        background: none;
 
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 100%;
+        width: 100vw;
+        border: none;
+        padding: 20px 20px 24px;
+        transition: left 0.3s ease;
     }
-    .sidebar.open{
+
+    .sidebar.open {
         left: 0;
     }
-    .sidebar{
-        position: fixed;
-        top:0;
-        height: 100vh;
-        width: 100vw;
-        left:100%;
-        transition: left 0.3s ease;
-        border: none;
-    }
-    .sidebar a{
-        font-size: 24px;
-        margin-top:8px;
 
+    .sidebar a {
+        font-size: 20px;
+        padding: 14px 16px;
     }
-    .sidebar a:hover{
+
+    .logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    .logoTitle {
         font-size: 28px;
-    }
-    .logo{
-        width: 60px;
-        height: 60px;
-    }
     .logoTitle
     {
         margin-top: -2px;
