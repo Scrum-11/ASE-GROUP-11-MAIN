@@ -58,6 +58,6 @@ export async function saveEngagementThreshold(supervisorId: number, groupId: num
 }
 
 export async function getAllEngagemnetThresholds():Promise<EngagementThresholdRow[]> {
-    const [rows] = await pool.execute<EngagementThresholdRow[]>(`SELECT * FRON engagementthreshold`);
+    const [rows] = await pool.execute<EngagementThresholdRow[]>(`SELECT * FROM engagementthreshold`);
     return rows;
 }
