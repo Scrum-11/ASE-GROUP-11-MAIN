@@ -21,3 +21,14 @@ body {
   background-color: #ffffff;
   border-radius: 8px;
 }
+
+.projectCard,
+.projectCard label,
+.projectCard li,
+.projectCard p,
+.projectCard h1, .projectCard h2, .projectCard h3,
+.projectCard h4, .projectCard h5, .projectCard h6,
+.auth-card,
+.auth-card label,
+.auth-card p,
+.auth-card h1, .auth-card h2, .auth-card h3 { color: #212529; }
