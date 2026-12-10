@@ -38,11 +38,7 @@ CREATE TABLE `engagementthreshold` (
   `EndDate` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Indexes for dumped tables
---
 
---
 -- Indexes for table `engagementthreshold`
 --
 ALTER TABLE `engagementthreshold`
