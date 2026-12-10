@@ -13,8 +13,10 @@ import { promises } from "dns";
 
 export async function verifySupervisorAccess(supervisorId:number,groupId:number):Promise<boolean>
 {
-    
-    return (await getGroupIDsSupervisedBy(supervisorId)).includes(groupId);
+    const supervisorIdFromGroupID = await getGroupSupervisorIDFromGroupID(groupId)
+    console.log(`test ${supervisorId}`)
+    if (supervisorIdFromGroupID==null){return false;}
+    return await supervisorIdFromGroupID===supervisorId;
 }
 interface reportRow extends RowDataPacket{
     ReportID:string;
