@@ -24,7 +24,8 @@ export async function GET(
         if (!Number.isInteger(id)) {
             return NextResponse.json({ error: "Invalid project id" }, { status: 400 });
         }
-
+        console.log("Logged-in user:", user);
+        console.log("Project ID:", id);
         const project = await getProjectForUser(user, id);
         return NextResponse.json(project);
     } catch (err) {

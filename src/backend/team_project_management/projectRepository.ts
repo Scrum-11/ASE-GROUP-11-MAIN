@@ -48,6 +48,28 @@ export async function getProjectsByModuleLeader(moduleLeaderId: number): Promise
     return rows;
 }
 
+export async function getAllProjects(): Promise<ProjectRow[]> {
+    const [rows] = await pool.execute<ProjectRow[]>(
+        "SELECT ProjectID, Title, Description, ModuleLeaderID, CreatedAt FROM projects ORDER BY CreatedAt DESC"
+    );
+
+    return rows;
+}
+
+export async function getProjectsForStudent(userId: number): Promise<ProjectRow[]> {
+    const [rows] = await pool.execute<ProjectRow[]>(
+        `SELECT DISTINCT p.ProjectID, p.Title, p.Description, p.ModuleLeaderID, p.CreatedAt
+         FROM projects p
+         JOIN projectgroups pg ON p.ProjectID = pg.ProjectID
+         JOIN groupmembers gm ON pg.GroupID = gm.GroupID
+         WHERE gm.UserID = ?
+         ORDER BY p.CreatedAt DESC`,
+        [userId]
+    );
+
+    return rows;
+}
+
 export async function getProjectById(projectId: number): Promise<ProjectRow | null> {
     const [rows] = await pool.execute<ProjectRow[]>(
         "SELECT ProjectID, Title, Description, ModuleLeaderID, CreatedAt FROM projects WHERE ProjectID = ?",

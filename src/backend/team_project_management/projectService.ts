@@ -1,11 +1,14 @@
 // S4 Project Management - project service
 // Business rules for projects and materials: role checks, validation, delete rules
 
+import { use } from "react";
 import {
     ProjectRow,
     MaterialRow,
     createProject,
     getProjectsByModuleLeader,
+    getAllProjects,
+    getProjectsForStudent,
     getProjectById,
     updateProject,
     deleteProject,
@@ -13,6 +16,8 @@ import {
     addProjectMaterial,
     getProjectMaterials
 } from "./projectRepository";
+
+
 
 export class ServiceError extends Error {
     status: number;
@@ -29,7 +34,11 @@ export interface SessionUser {
     RoleID: number;
 }
 
+const STUDENT_ROLE_ID = 1;
+const LECTURER_ROLE_ID = 2;
 const MODULE_LEADER_ROLE_ID = 3;
+const ADMIN_ROLE_ID = 4;
+
 const MAX_MATERIAL_SIZE_BYTES = 10 * 1024 * 1024;
 
 export function validateMaterial(fileName: string, sizeBytes: number): "pdf" | "docx" {
@@ -60,7 +69,7 @@ export async function createProjectForUser(
     title: string,
     description?: string | null
 ): Promise<number> {
-    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID && user.RoleID !== ADMIN_ROLE_ID) {
         throw new ServiceError("Access denied", 403);
     }
 
@@ -75,23 +84,31 @@ export async function createProjectForUser(
 }
 
 export async function getMyProjects(user: SessionUser): Promise<ProjectRow[]> {
-    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
-        throw new ServiceError("Access denied", 403);
+    if(user.RoleID === STUDENT_ROLE_ID){
+        return getProjectsForStudent(user.UserID);
     }
-
-    return getProjectsByModuleLeader(user.UserID);
+    if(user.RoleID === LECTURER_ROLE_ID|| user.RoleID === ADMIN_ROLE_ID){
+        return getAllProjects();
+    }
+    if(user.RoleID === MODULE_LEADER_ROLE_ID){
+        return getProjectsByModuleLeader(user.UserID);
+    }
+    throw new ServiceError("Acess Denied", 403);
 }
 
 export async function getProjectForUser(user: SessionUser, projectId: number): Promise<ProjectRow> {
-    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
-        throw new ServiceError("Access denied", 403);
-    }
 
     const project = await getProjectById(projectId);
     if (!project) {
         throw new ServiceError("Project not found", 404);
     }
+    if(user.RoleID === ADMIN_ROLE_ID || user.RoleID === LECTURER_ROLE_ID){
+        return project;
+    }
 
+    if (user.RoleID !== MODULE_LEADER_ROLE_ID) {
+        throw new ServiceError("Access denied", 403);
+    }
     if (project.ModuleLeaderID !== user.UserID) {
         throw new ServiceError("Access denied", 403);
     }
