@@ -31,7 +31,7 @@ export async function createNotification(userId:number,ReportId: string|null,tit
     if (!title.trim()||!content.trim()){throw new Error("Must have a title and content")}
     
     const [result] = await pool.execute<ResultSetHeader>(
-        `INSERT INTO notification(NotificationID, RecieverID, ReportID, Title, Content, Status, GeneratedDate)
+        `INSERT INTO notification( RecieverID, ReportID, Title, Content, Status, GeneratedDate)
         VALUES(?,?,?,?,?,CURRENT_DATE())`,[userId,ReportId,title.trim(),content.trim(),"UNREAD"]
         
     )
@@ -52,4 +52,10 @@ export async function updateNotiStatus(userId:number,notificationId:null,status:
         `UPDATE notification SET Status = ? WHERE NotificationID =? AND RecieverID =?`
     ,[status,notificationId,userId])
     return result.affectedRows>0;
+}
+export async function hasExistingNotification(supervisorId:number,groupId:number,studentID:number):Promise<boolean> {
+    const [rows] = await pool.execute<RowDataPacket[]>(`
+        SELECT n.NotificationID FROM notification n INNER JOIN report r ON r.ReportID = n.ReportID
+        WHERE n.RecieverID = ? and r.GroupID = ? AND r.StudentID = ? AND n.Status != 'READ' LIMIT 1`,[supervisorId,groupId,studentID])
+    return rows.length>0;
 }

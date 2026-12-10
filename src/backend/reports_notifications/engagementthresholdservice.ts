@@ -2,7 +2,9 @@ import pool from "../database";
 
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 
-import { getGroupMembersIDsByGroupID, getGroupSupervisorIDFromGroupID, getEngagementRecords } from "./stubs";
+import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getGroupIDsSupervisedBy} from "@/backend/team_project_management/groupRepository";
+
+import{getEngagementRecords} from "./stubs"
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 
 import { randomBytes } from "crypto";
@@ -15,8 +17,8 @@ export interface EngagementThreshold {
     GithubCommits: number;
     TrelloCards: number;
     Logins: number;
-    StartDate: number;
-    EndDate: number;
+    StartDate: string|Date;
+    EndDate: string|Date;
 }
 
 interface EngagementThresholdRow extends RowDataPacket, EngagementThreshold { }
@@ -53,4 +55,9 @@ export async function saveEngagementThreshold(supervisorId: number, groupId: num
             EndDate = VALUES(EndDate)`
         ,[id,groupId,supervisorId,githubCommits,TrelloCards,logins,startDate,endDate])
     return getEngagementThreshold(supervisorId,groupId);
+}
+
+export async function getAllEngagemnetThresholds():Promise<EngagementThresholdRow[]> {
+    const [rows] = await pool.execute<EngagementThresholdRow[]>(`SELECT * FRON engagementthreshold`);
+    return rows;
 }
