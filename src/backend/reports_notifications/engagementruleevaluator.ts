@@ -10,8 +10,8 @@ import { RowDataPacket } from "mysql2"
 export async function evaluateEngagementRules(): Promise<void> {
     const thresholds = await getAllEngagemnetThresholds();
     for (const threshold of thresholds) {
-        const startDate = threshold.StartDate
-        const endDate = threshold.EndDate
+        const startDate = new Date(threshold.StartDate).toISOString().split("T")[0];
+        const endDate = new Date(threshold.EndDate).toISOString().split("T")[0];
         const students = await getGroupMembersIDsByGroupID(threshold.GroupID)
         for (const studentId of students) {
             const records = await getEngagementRecords({ groupId: threshold.GroupID, studentId, startDate, endDate })

@@ -4,6 +4,7 @@ import { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getGroupIDsSupervisedBy} from "@/backend/team_project_management/groupRepository";
 
+import{verifySupervisorAccess} from "./reportsservice"
 import{getEngagementRecords} from "./stubs"
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 
@@ -24,8 +25,8 @@ export interface EngagementThreshold {
 interface EngagementThresholdRow extends RowDataPacket, EngagementThreshold { }
 
 export async function getEngagementThreshold(supervisorId: number, groupId: number): Promise<EngagementThresholdRow | null> {
-    const groupSupervisorId = await getGroupSupervisorIDFromGroupID(groupId)
-    if (groupSupervisorId != supervisorId) { throw new Error("Not authorised") }
+    const doesSuperviseGroup = await verifySupervisorAccess(supervisorId,groupId);
+    if (!doesSuperviseGroup) { throw new Error("Not authorised") }
 
     const [rows] = await pool.execute<EngagementThresholdRow[]>(
         `SELECT * FROM engagementthreshold WHERE GROUPID = ?`, [groupId]
@@ -36,7 +37,8 @@ export async function getEngagementThreshold(supervisorId: number, groupId: numb
 export async function saveEngagementThreshold(supervisorId: number, groupId: number, githubCommits: number, TrelloCards: number, logins: number, startDateString: string, endDateString: string) {
     const groupSupervisorId = await getGroupSupervisorIDFromGroupID(groupId)
     //validation
-    if (groupSupervisorId != supervisorId) { throw new Error("Not authorised") }
+   const doesSuperviseGroup = await verifySupervisorAccess(supervisorId,groupId);
+    if (!doesSuperviseGroup) { throw new Error("Not authorised") }
     if (!Number.isInteger(githubCommits) || githubCommits < 0 || !Number.isInteger(TrelloCards) || TrelloCards < 0 || !Number.isInteger(logins) || logins < 0) { throw new Error("Invalid activity thresholds") }
     const startDate = convertToTypeScriptDate(startDateString);
     const endDate = convertToTypeScriptDate(endDateString);
