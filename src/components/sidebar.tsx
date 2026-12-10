@@ -10,7 +10,6 @@ const links = [
     { href: "/notifications", label: "Notifications", permission: "View Reports" },
     { href: "/projects", label: "Projects", permission: "View Engagement" },
     { href: "/my-group", label: "My Group", permission: "View Own Group" },
-    { href: "/users", label: "Manage Teams", permission: "Manage Teams" },
     { href: "/admin", label: "Admin Panel", permission: "Manage Users" },
 ];
 
