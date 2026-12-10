@@ -23,6 +23,7 @@
     transition: width  0.25s ease-in-out;
     font-size: 14px;
 }
+.notification p, .notification h5{color: #000000;}
 .viewbutton:hover{
     width: 130px;
     transition: width  0.25s ease-in-out;

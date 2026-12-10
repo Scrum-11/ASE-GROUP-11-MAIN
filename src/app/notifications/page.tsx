@@ -61,7 +61,7 @@ export default function Notifications() {
         <h1>Notifications </h1>
 
       </div>
-      <div className="notisHolder">
+      <div className="notisHolder scrollbar">
         {loading && <p>Loading notifications...</p>}
 
         {error && <p>{error}</p>}
