@@ -1,57 +1,89 @@
 "use client"
-import { useState, useEffect } from 'react';
-import './sidebar.modules.css';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import "./sidebar.modules.css";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutBotton";
 
+const links = [
+    { href: "/", label: "Home", permission: "View Dashboard" },
+    { href: "/notifications", label: "Notifications", permission: "View Reports" },
+    { href: "/projects", label: "Projects", permission: "View Engagement" },
+    { href: "/my-group", label: "My Group", permission: "View Own Group" },
+    { href: "/users", label: "Manage Teams", permission: "Manage Teams" },
+    { href: "/admin", label: "Admin Panel", permission: "Manage Users" },
+];
 
-export default function Sidebar()
-{
-    const [isOpen,ToggleOpen] = useState(false);
-    const [studentName, setStudentName] = useState("placeholder");
+export default function Sidebar() {
+    const [isOpen, ToggleOpen] = useState(false);
+    const [studentName, setStudentName] = useState("");
+    const [permissions, SetPermissions] = useState<string[]>([]);
 
     const pathname = usePathname();
-    const hidesidebar = ["/authentication/login","/authentication/register"].includes(pathname);
+    const hidesidebar = ["/authentication/login", "/authentication/register"].includes(pathname);
 
     useEffect(() => {
-        async function getStudentName() {
-            const response = await fetch("/api/auth/me");
-            if (response.ok) {
-                const data = await response.json();
-                setStudentName(`${data.FirstName} ${data.LastName}`);
+        async function GetStudentName() {
+            try {
+                const response = await fetch("/api/auth/me");
+                if (response.ok) {
+                    const data = await response.json();
+                    const first = data.firstName ?? data.FirstName ?? "";
+                    const last = data.lastName ?? data.LastName ?? "";
+                    setStudentName(`${first} ${last}`.trim());
+                    SetPermissions(data.permissions || []);
+                }
+            } catch (err) {
+                console.error("auth/me error:", err);
             }
         }
-        getStudentName();
-    }, []);
+        GetStudentName();
+    }, [pathname]);
 
-    return(
+    const visibleLinks = links.filter((item) => permissions.includes(item.permission));
+
+    return (
         <>
-        {!hidesidebar&&
+        {!hidesidebar &&
             <>
+                <button
+                    className={`menuButton ${isOpen ? "open" : ""}`}
+                    onClick={() => ToggleOpen(!isOpen)}
+                >
+                    {isOpen ? "X" : "☰"}
+                </button>
 
-            <button className={`menuButton ${isOpen?"open":""}`}
-            onClick={() => ToggleOpen(!isOpen)}>|||</button>
-            <aside className={`sidebar d-flex flex-column ${isOpen?"open":""}`}>
-                <div className="d-flex flex-row border-bottom border-1 border-dark">
-                    <img className='logo' alt = "The engagetrack logo" src = "/img/EngageTrackLogo.webp" style={{padding:"4px"}}></img>
-                    <h4 className='logoTitle'>EngageTrack</h4>
-                    
-                </div>
-                <div className="d-flex flex-row py-3">
-                    <img className='logo' alt="The icon of a profile" src="/img/profilePicture.webp" style={{padding:"4px"}}></img>
-                    <p className='logoTitle'>{studentName || "Loading..."}</p>
-                </div>
-                <Link href = "/">Home</Link>
-                <Link href = "/notifications">Notifications</Link>
-                <Link href="/projects">Projects</Link>
-                <Link href="/my-group">My Group</Link>
-                <div className="mt-auto py-3">
-                    <LogoutButton />
-                </div>
-            </aside>
+                <aside className={`sidebar ${isOpen ? "open" : ""}`}>
+                    <div className="sidebarHeader">
+                        <img className="logo" alt="the engagetrack logo" src="/img/EngageTrackLogo.webp" />
+                        <h4 className="logoTitle">EngageTrack</h4>
+                    </div>
+
+                    <div className="profileSection">
+                        <img className="profileImage" alt="profile image" src="/img/profilePicture.webp" />
+                        <p className="profileName">{studentName || "Loading..."}</p>
+                    </div>
+
+                    <p className="navHeading">MENU</p>
+
+                    <nav className="sidebarNav">
+                        {visibleLinks.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={pathname === item.href ? "active" : ""}
+                                onClick={() => ToggleOpen(false)}
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </nav>
+
+                    <div className="sidebarBottom">
+                        <LogoutButton />
+                    </div>
+                </aside>
             </>
-
         }
         </>
     )

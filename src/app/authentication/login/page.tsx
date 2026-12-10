@@ -9,6 +9,9 @@ export default function Login() {
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [code, setCode] = useState("");
+    const [challengeToken, setChallengeToken] = useState("");
+    const [step, setStep] = useState("login");
 
     async function handleLogin(e: React.FormEvent) {
         e.preventDefault();
@@ -26,7 +29,14 @@ export default function Login() {
                 return;
             }
 
-            window.location.href = "http://localhost:3000/";
+            if (data.requiresTwoFactor) {
+                setChallengeToken(data.challengeToken);
+                setStep("verify");
+                setMessage(data.message);
+                return;
+            }
+
+            window.location.href = "/";
 
         } catch (error) {
             console.error("Login error:", error);
@@ -34,6 +44,29 @@ export default function Login() {
         } finally {
             setLoading(false);
         }
+    }
+    async function handleVerify(e: React.FormEvent) {
+        e.preventDefault();
+        setLoading(true);
+        setMessage("");
+
+        try {
+            const response = await fetch("/api/auth/verify-2fa", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ challengeToken, code }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+            setMessage(data.message || "Verification failed."); return ;}
+            window.location.href = "/";
+        } catch (error) {
+            console.error("Verification error:", error);
+            setMessage("Something went wrong. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+
     }
 
     return (
@@ -45,59 +78,86 @@ export default function Login() {
                             <div className="card-body p-3">
 
                                 <div className="text-center mb-2">
-                                    <h2 className="fw-bold mb-1">Login to Your Account</h2>
-                                    <p className="text-muted mb-0">Welcome back to EngageTrack 2.0</p>
+                                    <h2 className="fw-bold mb-1">{step === "login" ? "Login to Your Account" : "Verify Your Identity"}</h2>
+                                    <p className="text-muted mb-0">{step === "login" ? "Welcome back to EngageTrack 2.0" : "Please enter the verification code sent to your email"}</p>
                                 </div>
 
-                                <form onSubmit={handleLogin}>
-                                    <div className="mb-2">
-                                        <label className="form-label fw-semibold mb-1">Email Address</label>
-                                        <input
-                                            type="email"
-                                            className="form-control"
-                                            placeholder="Enter your email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            required
-                                        />
-                                    </div>
+                                <form onSubmit={step === "login" ? handleLogin : handleVerify}>
+                                    {step === "login" && (
+                                        <>
+                                            <div className="mb-2">
+                                                <label className="form-label fw-semibold mb-1">Email Address</label>
+                                                <input
+                                                    type="email"
+                                                    className="form-control"
+                                                    placeholder="Enter your email"
+                                                    value={email}
+                                                    onChange={(e) => setEmail(e.target.value)}
+                                                    required
+                                                />
+                                            </div>
 
-                                    <div className="mb-2">
-                                        <label className="form-label fw-semibold mb-1">Password</label>
-                                        <input
-                                            type={showPassword ? "text" : "password"}
-                                            className="form-control"
-                                            placeholder="Enter your password"
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            required
-                                        />
-                                    </div>
+                                            <div className="mb-2">
+                                                <label className="form-label fw-semibold mb-1">Password</label>
+                                                <input
+                                                    type={showPassword ? "text" : "password"}
+                                                    className="form-control"
+                                                    placeholder="Enter your password"
+                                                    value={password}
+                                                    onChange={(e) => setPassword(e.target.value)}
+                                                    required
+                                                />
+                                            </div>
+                                        </>
+                                    )}
 
                                     <div className="form-check mb-2">
-                                        <input
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            id="showPassword"
-                                            checked={showPassword}
-                                            onChange={(e) => setShowPassword(e.target.checked)}
-                                        />
-                                        <label className="form-check-label" htmlFor="showPassword">
-                                            Show password
-                                        </label>
+                                        {step === "login" && (
+                                            <>
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                id="showPassword"
+                                                checked={showPassword}
+                                                onChange={(e) => setShowPassword(e.target.checked)}
+                                            />
+                                            <label className="form-check-label" htmlFor="showPassword">
+                                                Show password
+                                            </label>
+                                            </>
+                                        )}
+                                        {step === "verify" && (
+                                            <>
+                                            <label className="form-label fw-semibold mb-1">Verification Code</label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                placeholder="Enter the code"
+                                                value={code}
+                                                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                                                maxLength={6}
+                                                required
+                                            />
+                                            </>
+                                        )}
                                     </div>
 
                                     <div className="d-flex justify-content-between align-items-center mb-2">
-                                        <div className="form-check">
-                                            <input className="form-check-input" type="checkbox" id="rememberMe" />
-                                            <label className="form-check-label" htmlFor="rememberMe">
-                                                Remember me
-                                            </label>
-                                        </div>
+                                        {step === "login" && (
+                                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                                <div className="form-check">
+                                                    <input className="form-check-input" type="checkbox" id="rememberMe" />
+                                                    <label className="form-check-label" htmlFor="rememberMe">
+                                                        Remember me
+                                                    </label>
+                                                </div>
 
-                                        <a href="/authentication/forgot-password" className="text-decoration-none">
-                                            Forgot Password?
-                                        </a>
+                                                <a href="/authentication/forgot-password" className="text-decoration-none">
+                                                    Forgot Password?
+                                                </a>
+                                            </div>
+                                            
+                                        )}
                                     </div>
 
                                     {message && (
@@ -111,7 +171,7 @@ export default function Login() {
                                         className="btn btn-primary w-100"
                                         disabled={loading}
                                     >
-                                        {loading ? "Logging in..." : "Login"}
+                                        {loading ? "Please wait..." : step === "login" ? "Login" : "Verify Code"}
                                     </button>
                                 </form>
 

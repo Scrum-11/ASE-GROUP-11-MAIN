@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 
 dotenv.config({ path: ".env.local" });
 
-const useSsl = process.env.DB_SSL === "true";
+const useSsl = process.env.DB_SSL?.trim().toLowerCase() === "true";
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST || "db",
@@ -13,7 +13,10 @@ const pool = mysql.createPool({
     port: Number(process.env.DB_PORT) || 3306,
     waitForConnections: true,
     connectionLimit: 10,
-    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+    enableKeepAlive: true,
+    ...(useSsl
+        ? { ssl: { rejectUnauthorized: false } }
+        : { allowPublicKeyRetrieval: true }),
 });
 
 export default pool;

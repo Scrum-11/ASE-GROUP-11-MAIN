@@ -6,6 +6,7 @@ interface NotificationRow extends RowDataPacket{
     NotificationID :number;
     RecieverID :number;
     ReportID :string|null;
+    GroupID :string|null;
     Title :string;
     Content :string;
     Status :string;
@@ -17,7 +18,9 @@ export async function getUsersNotifications(userId:number):Promise<NotificationR
     //TODO VERIFY USER
 
     const [rows] = await pool.execute<NotificationRow[]> (
-        `SELECT * FROM notification WHERE RecieverID = ? ORDER BY GeneratedDate DESC`,
+        `SELECT n.*, r.GroupID FROM notification n 
+        LEFT JOIN report r ON n.ReportID =r.ReportID
+         WHERE n.RecieverID = ? ORDER BY n.GeneratedDate DESC`,
         [userId]
     )
     return rows;
@@ -38,4 +41,15 @@ export async function createNotification(userId:number,ReportId: string|null,tit
         [result.insertId]
     )
     return rows[0];
+}
+
+type Status = "PINNED"|"READ"|"UNREAD"
+export async function updateNotiStatus(userId:number,notificationId:null,status:string):Promise<boolean> {
+    if (!Number.isInteger(userId)){throw new Error("Invalid User ID")}
+    if (!Number.isInteger(notificationId)){throw new Error("Invalid notification ID")}
+
+    const [result] = await pool.execute<ResultSetHeader>(
+        `UPDATE notification SET Status = ? WHERE NotificationID =? AND RecieverID =?`
+    ,[status,notificationId,userId])
+    return result.affectedRows>0;
 }
