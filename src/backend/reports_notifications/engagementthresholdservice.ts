@@ -17,8 +17,8 @@ export interface EngagementThreshold {
     GithubCommits: number;
     TrelloCards: number;
     Logins: number;
-    StartDate: string|Date;
-    EndDate: string|Date;
+    StartDate: string;
+    EndDate: string;
 }
 
 interface EngagementThresholdRow extends RowDataPacket, EngagementThreshold { }

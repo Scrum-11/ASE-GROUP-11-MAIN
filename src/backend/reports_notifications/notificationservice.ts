@@ -2,6 +2,8 @@ import { report } from "process";
 import pool from "../database";
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 
+import { SendEmail } from "./email";
+
 interface NotificationRow extends RowDataPacket{
     NotificationID :number;
     RecieverID :number;
@@ -40,6 +42,18 @@ export async function createNotification(userId:number,ReportId: string|null,tit
         `SELECT * FROM notification WHERE NotificationID = ?`,
         [result.insertId]
     )
+    //sendemail
+    try{
+         const [emailRows] = await pool.execute<RowDataPacket[]>(
+                "SELECT Email FROM users WHERE UserID = ?",
+                [userId]);
+                if (emailRows.length>0)
+                {
+                    await SendEmail(emailRows[0].Email,title.trim(),content.trim())
+                }
+
+    }
+    catch(error){console.error("Email failed to send")}
     return rows[0];
 }
 

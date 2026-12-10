@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test": "jest",
-    "test:a11y": "playwright test"
+    "test:a11y": "playwright test",
+    "test:engagement": "tsx tests/engagementRuleEvaluation.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
