@@ -150,6 +150,45 @@ INSERT INTO `users` (`UserID`, `FirstName`, `LastName`, `Email`, `PasswordHash`,
 (1, 'Mario', 'Ghiulea', 'mario123@gmail.com', '$2b$10$THiHzY5iTDRIFeJkQ1f/s.tRquyU4fl2iicPVoYzD.EJvgywyuf1.', 1, 1, NULL),
 (2, 'Jake', 'Andrews', 'jake123@gmail.com', '$2b$10$0GQj7j/pYyLU.nZKmcC21OHpdHZHoTloeKSSe2en1H7Bh6dj1tgBK', 1, 1, NULL);
 
+-- --------------------------------------------------------
+
+--
+-- S5 Activity Collection / S6 Engagement Dashboard
+-- Owner: Wais Muradi
+--
+-- Daily activity per student. The unique key means a repeated collection
+-- updates the existing row instead of creating a duplicate, which the
+-- collector relies on through ON DUPLICATE KEY UPDATE.
+--
+
+CREATE TABLE IF NOT EXISTS `dailyactivity` (
+  `DailyActivityID` int(11) NOT NULL AUTO_INCREMENT,
+  `StudentID` int(11) NOT NULL,
+  `GroupID` int(11) NOT NULL,
+  `ActivityDate` date NOT NULL,
+  `CommitCount` int(11) NOT NULL DEFAULT 0,
+  `LoggedIn` tinyint(1) NOT NULL DEFAULT 0,
+  `Source` varchar(50) NOT NULL DEFAULT 'github',
+  `CollectedAt` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`DailyActivityID`),
+  UNIQUE KEY `uniq_student_group_date` (`StudentID`,`GroupID`,`ActivityDate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- One row per collection attempt, so a failed run is visible rather than silent.
+--
+
+CREATE TABLE IF NOT EXISTS `collectionrun` (
+  `CollectionRunID` int(11) NOT NULL AUTO_INCREMENT,
+  `GroupID` int(11) NOT NULL,
+  `StartedAt` timestamp NOT NULL DEFAULT current_timestamp(),
+  `FinishedAt` timestamp NULL DEFAULT NULL,
+  `Status` varchar(20) NOT NULL,
+  `CommitsSaved` int(11) NOT NULL DEFAULT 0,
+  `ErrorMessage` varchar(500) DEFAULT NULL,
+  PRIMARY KEY (`CollectionRunID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Indexes for dumped tables
 --
@@ -240,26 +279,26 @@ ALTER TABLE `users`
 -- Constraints for table `loginhistory`
 --
 ALTER TABLE `loginhistory`
-  ADD CONSTRAINT `loginhistory_ibfk_1` FOREIGN KEY (`UserID`) REFERENCES `users` (`UserID`);
+  ADD CONSTRAINT FOREIGN KEY (`UserID`) REFERENCES `users` (`UserID`);
 
 --
 -- Constraints for table `role_permissions`
 --
 ALTER TABLE `role_permissions`
-  ADD CONSTRAINT `role_permissions_ibfk_1` FOREIGN KEY (`RoleID`) REFERENCES `roles` (`RoleID`),
-  ADD CONSTRAINT `role_permissions_ibfk_2` FOREIGN KEY (`PermissionID`) REFERENCES `permissions` (`PermissionID`);
+  ADD CONSTRAINT FOREIGN KEY (`RoleID`) REFERENCES `roles` (`RoleID`),
+  ADD CONSTRAINT FOREIGN KEY (`PermissionID`) REFERENCES `permissions` (`PermissionID`);
 
 --
 -- Constraints for table `sessions`
 --
 ALTER TABLE `sessions`
-  ADD CONSTRAINT `sessions_ibfk_1` FOREIGN KEY (`UserID`) REFERENCES `users` (`UserID`);
+  ADD CONSTRAINT FOREIGN KEY (`UserID`) REFERENCES `users` (`UserID`);
 
 --
 -- Constraints for table `users`
 --
 ALTER TABLE `users`
-  ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`RoleID`) REFERENCES `roles` (`RoleID`);
+  ADD CONSTRAINT FOREIGN KEY (`RoleID`) REFERENCES `roles` (`RoleID`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
