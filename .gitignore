@@ -43,3 +43,6 @@ playwright-report/
 
 # uploaded project materials (S4)
 /uploads
+
+# The example file carries no secrets and must be committed.
+!.env.example
