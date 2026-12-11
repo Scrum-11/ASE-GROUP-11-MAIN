@@ -63,7 +63,7 @@ function ReportsContent() {
             const data  = await response.json()
             if (!response.ok) { throw new Error(data.error || "Group member fetching failed"); }
             setStudents(data.map((member:any)=>({
-                id:member.UserId, name:`${member.FirstName} ${member.LastName}`
+                id:member.UserID, name:`${member.FirstName} ${member.LastName}`
             })))
 
         }
