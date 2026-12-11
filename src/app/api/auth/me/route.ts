@@ -33,6 +33,7 @@ export async function GET() {
         ID:user.UserID,
         FirstName: user.FirstName,
         LastName: user.LastName,
+        RoleID: user.RoleID,
         permissions: permissions.map(p => p.PermissionName)
     });
 }
