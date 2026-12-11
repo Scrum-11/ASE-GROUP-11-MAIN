@@ -153,3 +153,53 @@ For more information about the technologies used:
 - [Docker Documentation](https://docs.docker.com/)
 - [MySQL Documentation](https://dev.mysql.com/doc/)
 
+
+## Engagement Dashboard (S5 / S6)
+
+Copy `.env.example` to `.env.local` and fill it in. Variables used by this
+slice, in addition to the database ones above:
+
+| Variable | Meaning |
+|---|---|
+| `USE_DB` | `false` uses an in-memory store, `true` uses MySQL |
+| `USE_GITHUB` | `false` uses mock commit data, `true` calls the GitHub API |
+| `GITHUB_TOKEN` | Classic personal access token, `repo` scope |
+| `DB_SSL` | `true` only for the Docker database; local XAMPP has no TLS |
+
+Each person needs their own GitHub token Tokens are
+never committed; `.env.local` is gitignored.
+
+### Seeing the dashboard
+
+The dashboard is at `/groups/3/dashboard`. Group 3 is the id; "Group 11"
+is the display name.
+
+Only a Lecturer or Module Leader can view a group dashboard. A student
+account gets "You do not have access to this group"  this is intended,
+as the dashboard is a supervisor's view. To view it, set your account's
+role in the database:
+
+```sql
+UPDATE users SET RoleID = 2 WHERE Email = 'your@email.com';
+```
+
+Then log out and log back in.
+
+### Collecting activity
+
+The database starts empty. To fetch commits from GitHub:
+
+```bash
+curl -X POST "http://localhost:3000/api/groups/3/collect?since=2026-11-01"
+```
+
+The response reports how many commits were fetched, how many were saved,
+and how many could not be attributed to a group member.
+
+### Known limitations
+
+- Logins (FR-15) read zero. `loginhistory` has no column linking a user to
+  a group, so logins cannot yet be attributed per student per group.
+- Supervisors are not yet assigned to groups. The `projectgroups` table is
+  referenced in code but is not in `database/init/engagetrack.sql`, so
+  group access is currently a documented placeholder.
