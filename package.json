@@ -9,7 +9,7 @@
     "start": "next start",
     "test": "jest",
     "test:a11y": "playwright test",
-    "test:engagement": "tsx tests/engagementRuleEvaluation.test.ts"
+    "test:engagement": "tsx scripts/engagementRuleEvaluationTest.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
