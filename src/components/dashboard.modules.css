@@ -1,0 +1,24 @@
+
+.dashboard-card {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+.dashboard-card h5 {
+    color: #212529;
+}
+
+.dashboard-card > p {
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.dashboard-card .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}

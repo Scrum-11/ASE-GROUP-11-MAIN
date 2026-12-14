@@ -23,7 +23,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <Sidebar />
           </Suspense>
-          {children}
+          <div className="flex-grow-1">{children}</div>
         </div>
         <Footer />
       </body>

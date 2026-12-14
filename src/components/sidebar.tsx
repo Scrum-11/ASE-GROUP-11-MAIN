@@ -7,10 +7,10 @@ import LogoutButton from "@/components/LogoutBotton";
 
 const links = [
     { href: "/", label: "Home", permission: "View Dashboard" },
-    { href: "/notifications", label: "Notifications", permission: "View Reports" },
+    { href: "/notifications", label: "Notifications", permission:"View Notifications" },
     { href: "/projects", label: "Projects", permission: "View Engagement" },
     { href: "/my-group", label: "My Group", permission: "View Own Group" },
-    { href: "/users", label: "Manage Teams", permission: "Manage Teams" },
+    { href: "/teams", label: "Manage Teams", permission: "Manage Teams" },
     { href: "/admin", label: "Admin Panel", permission: "Manage Users" },
 ];
 
