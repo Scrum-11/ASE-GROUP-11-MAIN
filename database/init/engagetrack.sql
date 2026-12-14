@@ -165,7 +165,7 @@ CREATE TABLE `twofactorcodes` (
   `CreatedAt` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `ChallengeTokenHash` char(64) DEFAULT NULL,
   PRIMARY KEY (`UserID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,3 +220,40 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-12-10 14:14:05
+
+--
+-- S5 Activity Collection / S6 Engagement Dashboard
+-- Owner: Wais Muradi
+--
+-- Daily activity per student. The unique key means a repeated collection
+-- updates the existing row instead of creating a duplicate, which the
+-- collector relies on through ON DUPLICATE KEY UPDATE.
+--
+
+CREATE TABLE IF NOT EXISTS `dailyactivity` (
+  `DailyActivityID` int NOT NULL AUTO_INCREMENT,
+  `StudentID` int NOT NULL,
+  `GroupID` int NOT NULL,
+  `ActivityDate` date NOT NULL,
+  `CommitCount` int NOT NULL DEFAULT 0,
+  `LoggedIn` tinyint(1) NOT NULL DEFAULT 0,
+  `Source` varchar(50) NOT NULL DEFAULT 'github',
+  `CollectedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`DailyActivityID`),
+  UNIQUE KEY `uniq_student_group_date` (`StudentID`,`GroupID`,`ActivityDate`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- One row per collection attempt, so a failed run is visible rather than silent.
+--
+
+CREATE TABLE IF NOT EXISTS `collectionrun` (
+  `CollectionRunID` int NOT NULL AUTO_INCREMENT,
+  `GroupID` int NOT NULL,
+  `StartedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `FinishedAt` timestamp NULL DEFAULT NULL,
+  `Status` varchar(20) NOT NULL,
+  `CommitsSaved` int NOT NULL DEFAULT 0,
+  `ErrorMessage` varchar(500) DEFAULT NULL,
+  PRIMARY KEY (`CollectionRunID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

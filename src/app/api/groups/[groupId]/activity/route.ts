@@ -23,7 +23,7 @@ export async function GET(
     return NextResponse.json({ error: "Invalid group id" }, { status: 400 });
   }
 
-  const user = getCurrentUser(request);
+  const user = await getCurrentUser(request);
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
