@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkSessions } from "@/backend/authentication_authorisation/session";
 
+import DashboardCard from "@/components/dashboardcard";
+
 async function AuthenticatedHome() {
     const cookieStore = await cookies();
     const token = cookieStore.get("sessionToken")?.value;
@@ -18,16 +20,21 @@ async function AuthenticatedHome() {
     }
 
     return (
-        <h1 className="h2 fw-bold text-white">Welcome to EngageTrack 2.0</h1>
+        <>
+        <h1 className="hero-title h2 fw-bold  text-center">Welcome to EngageTrack 2.0</h1>
+        <p className="hero-title  text-center fs-5">Description insert</p>      
+        <DashboardCard/>
+        </>
     );
 }
 
 export default function Home() {
     return (
-        <main className="p-4 p-md-5">
+        <main className="p-4 p-md-5 w-100">
             <Suspense fallback={<p className="text-secondary">Loading...</p>}>
                 <AuthenticatedHome />
             </Suspense>
+            
         </main>
     );
 }
