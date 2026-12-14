@@ -22,6 +22,27 @@ services:
       db:
         condition: service_healthy
 
+  scheduler:
+    env_file:
+      - .env.local
+    build: .
+    container_name: engagetrack-scheduler
+    restart: unless-stopped
+    command: npm run scheduler
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: engagetrack
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: mysql:8.4
     container_name: engagetrack-db
