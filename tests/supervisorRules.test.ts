@@ -72,7 +72,7 @@ describe("US-S3-02: supervisor assignment rules", () => {
     test("throws 403 when a lecturer attempts to assign a supervisor", async () => {
         await expect(assignSupervisor(lecturerUser, 12, 3)).rejects.toMatchObject({
             status: 403,
-            message: "Access denied"
+            message: "Access Denied"
         });
     });
 
@@ -82,7 +82,7 @@ describe("US-S3-02: supervisor assignment rules", () => {
 
         await expect(assignSupervisor(otherModuleLeader, 12, 3)).rejects.toMatchObject({
             status: 403,
-            message: "Access denied"
+            message: "Access Denied"
         });
     });
 });

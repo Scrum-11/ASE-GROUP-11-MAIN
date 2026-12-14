@@ -354,7 +354,7 @@ function GroupManagementContent() {
                         return (
                             <article key={group.GroupID} className="p-4 rounded projectCard">
                                 <div className="d-flex justify-content-between align-items-center mb-3">
-                                    <h1 className="h5 mb-0 projectCardTitle"><Link className = "arrow"href = {`/groups/${group.GroupID}/dashboard`}>{group.GroupName}</Link></h1>
+                                    <h2 className="h5 mb-0 projectCardTitle"><Link href={`/groups/${group.GroupID}/dashboard`} className="arrow">{group.GroupName}</Link></h2>
                                     <span className="small projectDate fw-semibold">
                                         Supervisor: {getSupervisorName(group.SupervisorID)}
                                     </span>

@@ -31,6 +31,18 @@
     border: 1px solid #08306B;
 }
 
+.projectCard .arrow {
+    color: #0a58ca;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.projectCard .arrow:hover,
+.projectCard .arrow:focus {
+    color: #08306B;
+    text-decoration: underline;
+}
+
 .projectCard .text-danger {
     color: #b02a37 !important;
 }
