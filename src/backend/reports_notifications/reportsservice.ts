@@ -4,7 +4,10 @@ import { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import {getGroupMembersIDsByGroupID,getGroupSupervisorIDFromGroupID,getGroupIDsSupervisedBy} from "@/backend/team_project_management/groupRepository";
 
-import{getEngagementRecords} from "./stubs"
+import{EngagementService} from "@/lib/engagement/engagementService"
+import{MySqlActivityRepository} from "@/lib/engagement/mysqlActivityRepository"
+const activityRepository = new MySqlActivityRepository()
+export const engagementService = new EngagementService(activityRepository);
 
 import {convertToTypeScriptDate} from "@/utility/datetimeconverter"
 import { randomBytes } from "crypto";
@@ -49,14 +52,15 @@ export async function generateReport(supervisorId:number,studentId:number,groupI
 
 
     //generation
-    const records = await getEngagementRecords({groupId,studentId,startDate:startDateString,endDate:endDateString})
-    function returnRecords(type:string)
-    {
-        return records.filter(r => r.activityType === type).length;
-    }
-    const GITHUB_COMMIT = returnRecords("GITHUB_COMMIT")
-    const LOGIN = returnRecords("LOGIN")
-    const TRELLO_CARD = returnRecords("TRELLO_CARD")
+    const githubactivity = await engagementService.getGroupActivity(groupId,"commits",startDateString,endDateString);
+    const loginactivity = await engagementService.getGroupActivity(groupId,"logins",startDateString,endDateString);
+    
+    const studentCommits = githubactivity.students.find(s=>s.studentId ===studentId)
+    const studentLogins = loginactivity.students.find(s=>s.studentId ===studentId)
+    
+    const GITHUB_COMMIT = studentCommits?.total??0;
+    const LOGIN = studentLogins?.total??0;
+    const TRELLO_CARD = 0//not currently implemented by slice 5
 
     const generateReportId = randomBytes(15).toString("hex");
     const date = new Date().toISOString().slice(0,10)

@@ -9,6 +9,7 @@ const transporter = nodemailer.createTransport({
 });
 
 export async function SendEmail(email: string, title: string,content: string){
+    console.log("should be emailing...")
     await transporter.sendMail({
         from: process.env.EMAIL_USER,
         to: email,
@@ -19,5 +20,6 @@ export async function SendEmail(email: string, title: string,content: string){
             
         `,
     });
+    
         
 }
