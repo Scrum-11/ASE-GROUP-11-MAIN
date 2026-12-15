@@ -2,7 +2,18 @@
 
 import { useState, useEffect } from "react";
 import "../projects/projects.modules.css";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { checkSessions } from "@/backend/authentication_authorisation/session";
 
+
+
+const cookieStore = await cookies();
+const token = cookieStore.get("sessionToken")?.value;
+
+if (!token|| !(await checkSessions(token))) {
+    redirect("/authentication/login");
+}
 interface UserSummary {
     UserID: number;
     FirstName: string;

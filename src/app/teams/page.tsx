@@ -18,7 +18,7 @@ export default async function TeamsPage(){
     const cookieStore = await cookies();
     const token = cookieStore.get("sessionToken")?.value;
 
-    if(!token){
+    if(!token || !(await checkSessions(token))){
         redirect("/authentication/login");
     }
 

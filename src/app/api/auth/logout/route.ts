@@ -4,7 +4,7 @@ import {deleteSession} from "@/backend/authentication_authorisation/session";
 
 export async function POST(){
     const cookieStore = await cookies();
-    const token = cookieStore.get("session")?.value;
+    const token = cookieStore.get("sessionToken")?.value;
     if(token){
         await deleteSession(token);
     }
@@ -14,7 +14,7 @@ export async function POST(){
         message: "Logged out successfully."
     });
 
-    response.cookies.delete("session");
+    response.cookies.delete("sessionToken");
 
     return response;
 }
