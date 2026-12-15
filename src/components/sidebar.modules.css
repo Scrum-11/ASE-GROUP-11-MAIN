@@ -96,7 +96,7 @@
     text-decoration: none;
     font-size: 15px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.9);
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
