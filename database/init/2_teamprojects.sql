@@ -49,7 +49,8 @@ CREATE TABLE `projectgroups` (
   `GroupID` int(11) NOT NULL,
   `ProjectID` int(11) NOT NULL,
   `GroupName` varchar(100) NOT NULL,
-  `SupervisorID` int(11) DEFAULT NULL
+  `SupervisorID` int(11) DEFAULT NULL,
+  `IsActive` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
