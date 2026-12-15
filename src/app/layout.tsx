@@ -4,7 +4,6 @@ import "./globals.css";
 import { Suspense } from "react";
 import Footer from "@/components/footer";
 import Sidebar from "@/components/sidebar";
-import RefreshRedirect from "@/components/RefreshRedirect";
 <html lang="en" data-bs-theme="dark"></html>
 
 export const metadata: Metadata = {
@@ -20,7 +19,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <RefreshRedirect/>
         <div className="d-flex">
           <Suspense fallback={null}>
             <Sidebar />
