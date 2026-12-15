@@ -77,3 +77,8 @@ body {
 .auth-card h3 {
   color: #212529;
 }
+
+/* Keeps the "Back to projects" button at 4.5:1 contrast on the page background */
+.projectsPage .btn-outline-secondary {
+  --bs-btn-color: #5c636a;
+}
