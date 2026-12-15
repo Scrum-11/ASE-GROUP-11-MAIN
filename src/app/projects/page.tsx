@@ -40,7 +40,18 @@ export default function ProjectsPage() {
 
         loadProjects();
     }, []);
+    useEffect(() => {
+        async function checkAccess() {
+            const response = await fetch("/api/auth/check-access");
+            const data = await response.json();
 
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            }
+        }
+
+        checkAccess();
+    }, []);
     async function handleDeleteProject(projectId: number) {
         const confirmed = confirm("Delete this project?");
         if (!confirmed) {
@@ -65,7 +76,6 @@ export default function ProjectsPage() {
             setError("Failed to delete project");
         }
     }
-
     return (
         <main className="container py-4 projectsPage">
             <div className="d-flex justify-content-between align-items-center mb-4 projectsHeader">
