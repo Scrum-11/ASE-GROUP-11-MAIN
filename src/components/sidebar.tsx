@@ -11,7 +11,7 @@ const links = [
     { href: "/projects", label: "Projects", permission: "View Engagement" },
     { href: "/my-group", label: "My Group", permission: "View Own Group" },
     { href: "/teams", label: "Manage Teams", permission: "Manage Teams" },
-    { href: "/admin", label: "Admin Panel", permission: "Manage Users" },
+    { href: "/admin/login", label: "Admin Panel", permission: "Manage Users" },
 ];
 
 export default function Sidebar() {

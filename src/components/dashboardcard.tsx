@@ -42,13 +42,11 @@ export default function DashboardCard(){
             <div className="row g-4 justify-content-center">
                 {canViewNotifications  && (
                     <div className="col-md-6">
-                        <p className="text-secondary"></p>
                         <MainCard title="Notifications" text="See your latest notification" buttontext="View Notification" href="/notifications" />
                     </div>
                 )}
                 {canViewOwnGroup && (
                     <div className="col-md-6">
-                        <p className="text-secondary"></p>
                         <MainCard title="My Group" text="See your assigned group and members." buttontext="View Group" href="/my-group" />
                     </div>
                 )}

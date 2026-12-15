@@ -22,7 +22,7 @@ async function AuthenticatedHome() {
     return (
         <>
         <h1 className="hero-title h2 fw-bold  text-center">Welcome to EngageTrack 2.0</h1>
-        <p className="hero-title  text-center fs-5">Description insert</p>      
+        <p className="hero-title  text-center fs-5">EngageTrack 2.0 is a web-based university project management system designed to help students and lectures monito group poject progress.</p>      
         <DashboardCard/>
         </>
     );
