@@ -96,12 +96,15 @@ npm install
 ```
 
 2. Update `.env.local` to use your local MySQL configuration:
-
+Follow the .env.example
 ```env
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=engagetrack
+
+EMAIL_USER = engagetrack@gmail.com
+EMAIL_PASSWORD = uuibazwaqgbnspek
 ```
 
 3. Start the development server:
