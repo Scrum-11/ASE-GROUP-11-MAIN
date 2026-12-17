@@ -35,11 +35,15 @@ Create a file named `.env.local` in the root directory of the project.
 
 Use the following template:
 
+Follow the .env.example
 ```env
-DB_HOST=db
+DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=engagetrack
+
+EMAIL_USER = engagetrack@gmail.com
+EMAIL_PASSWORD = uuibazwaqgbnspek
 ```
 
 Replace `your_password` with the database password configured in your Docker Compose file.
